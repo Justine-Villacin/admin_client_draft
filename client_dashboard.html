@@ -3,431 +3,1653 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Dashboard - Bléum Nails</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Dashboard - Bléum Nails</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-    /* --- 1. VARIABLES & RESET --- */
-    :root {
-        --bg-cream: #fffff0;
-        --accent-blue: #6c99e8;
-        --deep-navy: #0a0c6b;
-        --text-grey: #666;
-        --font-main: "Times New Roman", Times, serif;
-    }
-
-    * {
-        box-sizing: border-box;
-        font-family: var(--font-main);
-        margin: 0;
-        padding: 0;
-    }
-
-    /* --- 2. GLOBAL BODY STYLES --- */
-    body {
-        background-color: var(--bg-cream);
-        color: var(--deep-navy);
-        overflow-x: hidden;
-        background-image: 
-            radial-gradient(circle at 0% 0%, rgba(108, 153, 232, 0.4) 0%, transparent 45%),
-            radial-gradient(circle at 100% 100%, rgba(108, 153, 232, 0.4) 0%, transparent 45%);
-        background-attachment: fixed;
-        min-height: 100vh;
-    }
-
-    /* --- 3. NAVIGATION BAR --- */
-    nav {
-        background: linear-gradient(90deg, 
-            rgba(255, 255, 240, 0.9) 0%, 
-            rgba(108, 153, 232, 0.1) 50%, 
-            rgba(255, 255, 240, 0.9) 100%
-        );
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-        height: 80px;
-        padding: 0 5%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        position: sticky;
-        top: 0;
-        z-index: 1000;
-        box-shadow: 0 4px 30px rgba(10, 12, 107, 0.05);
-    }
-
-    .logo {
-        font-size: 24px;
-        font-weight: 700;
-        color: var(--deep-navy);
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        z-index: 1002;
-    }
-
-    .menu {
-        display: flex;
-        gap: 30px;
-        align-items: center;
-    }
-
-    .menu a {
-        text-decoration: none;
-        color: var(--deep-navy);
-        font-size: 13px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        transition: color 0.3s;
-    }
-
-    .menu a:hover { color: var(--accent-blue); }
-
-    .user-profile {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-weight: bold;
-        font-size: 14px;
-    }
-
-    .user-avatar {
-        width: 35px;
-        height: 35px;
-        background: var(--deep-navy);
-        color: white;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-    }
-
-    .btn-logout {
-        padding: 8px 20px;
-        border: 1px solid var(--deep-navy);
-        background: transparent;
-        color: var(--deep-navy);
-        font-size: 11px;
-        font-weight: bold;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        border-radius: 50px;
-    }
-
-    .btn-logout:hover {
-        background: var(--deep-navy);
-        color: #fff;
-    }
-
-    .hamburger { display: none; font-size: 24px; cursor: pointer; z-index: 1002; }
-
-    /* --- 4. DASHBOARD CONTAINER --- */
-    .dashboard-container {
-        max-width: 1200px;
-        margin: 40px auto;
-        padding: 0 5%;
-        animation: fadeIn 0.8s ease-out;
-    }
-
-    .welcome-header {
-        margin-bottom: 40px;
-    }
-
-    .welcome-header h1 {
-        font-size: 36px;
-        font-weight: normal;
-        margin-bottom: 5px;
-    }
-
-    .welcome-header p {
-        font-size: 14px;
-        color: var(--text-grey);
-        font-style: italic;
-    }
-
-    /* --- 5. GRID LAYOUT --- */
-    .dashboard-grid {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 30px;
-        margin-bottom: 40px;
-    }
-
-    .glass-card {
-        background: rgba(255, 255, 240, 0.6);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.6);
-        border-radius: 20px;
-        padding: 30px;
-        box-shadow: 0 10px 30px rgba(10, 12, 107, 0.05);
-        transition: transform 0.3s ease;
-    }
-
-    .glass-card:hover {
-        transform: translateY(-5px);
-        background: rgba(255, 255, 240, 0.8);
-        box-shadow: 0 20px 40px rgba(10, 12, 107, 0.1);
-    }
-
-    .card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-        border-bottom: 1px solid rgba(10, 12, 107, 0.1);
-        padding-bottom: 10px;
-    }
-
-    .card-header h3 {
-        font-size: 18px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin: 0;
-    }
-
-    .next-appointment {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-    }
-
-    .date-box {
-        background: var(--deep-navy);
-        color: white;
-        padding: 15px;
-        border-radius: 12px;
-        text-align: center;
-        min-width: 80px;
-    }
-
-    .date-box span { display: block; font-size: 24px; font-weight: bold; }
-    .date-box small { font-size: 12px; text-transform: uppercase; }
-
-    .appt-details h4 { font-size: 20px; margin-bottom: 5px; }
-    .appt-details p { color: var(--text-grey); font-size: 14px; margin-bottom: 5px; }
-
-    .status-badge {
-        display: inline-block;
-        padding: 4px 12px;
-        background: #e6f4ea;
-        color: #1e7e34;
-        border-radius: 50px;
-        font-size: 11px;
-        font-weight: bold;
-        text-transform: uppercase;
-    }
-
-    .quick-book {
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
-    }
-
-    .btn-book-large {
-        background-color: var(--deep-navy);
-        color: white;
-        padding: 15px 30px;
-        border-radius: 50px;
-        border: none;
-        font-size: 14px;
-        font-weight: bold;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        cursor: pointer;
-        margin-top: 15px;
-        box-shadow: 0 10px 20px rgba(10, 12, 107, 0.2);
-        transition: 0.3s;
-        width: 100%;
-    }
-
-    .btn-book-large:hover {
-        background-color: #1a1d85;
-        transform: translateY(-2px);
-    }
-
-    /* History Table */
-    .history-section { margin-top: 20px; }
-    .table-responsive { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th { text-align: left; padding: 15px; font-size: 12px; text-transform: uppercase; color: var(--text-grey); border-bottom: 1px solid rgba(10, 12, 107, 0.1); }
-    td { padding: 15px; font-size: 14px; border-bottom: 1px solid rgba(10, 12, 107, 0.05); }
-    tr:last-child td { border-bottom: none; }
-
-    /* --- RESPONSIVE --- */
-    @media (max-width: 900px) {
-        .dashboard-grid { grid-template-columns: 1fr; }
-        .hamburger { display: block; }
-        .menu {
-            position: absolute; top: 80px; left: 0; width: 100%;
-            background: rgba(255, 255, 240, 0.98);
-            backdrop-filter: blur(10px);
-            flex-direction: column; padding: 30px 0; gap: 20px;
-            box-shadow: 0 10px 20px rgba(10, 12, 107, 0.1);
-            opacity: 0; visibility: hidden; transform: translateY(-20px);
-            transition: all 0.3s ease;
+        /* =========================================
+           1. CORE VARIABLES & RESET
+           ========================================= */
+        :root {
+            --bg-cream: #fffff0;
+            --accent-blue: #6c99e8;
+            --deep-navy: #0a0c6b;
+            --text-white: #ffffff;
+            --text-grey: #666;
+            --error-red: #d32f2f;
+            --success-green: #2e7d32;
+            --font-main: "Times New Roman", Times, serif;
+            --shadow-soft: 0 10px 30px rgba(10, 12, 107, 0.05);
+            --shadow-hover: 0 15px 40px rgba(10, 12, 107, 0.1);
+            --gold: #FFD700;
         }
-        .menu.active { opacity: 1; visibility: visible; transform: translateY(0); }
-    }
 
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+        * {
+            box-sizing: border-box;
+            font-family: var(--font-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--deep-navy);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(108, 153, 232, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(108, 153, 232, 0.3) 0%, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        button, input, select, textarea {
+            outline: none;
+            font-family: inherit;
+        }
+
+        h1, h2, h3 {
+            font-weight: normal;
+        }
+
+        /* =========================================
+           2. NAVIGATION BAR
+           ========================================= */
+        nav {
+            background: rgba(255, 255, 255, 0.3);
+            -webkit-backdrop-filter: blur(15px);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            height: 80px;
+            padding: 0 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.02);
+        }
+
+        .logo {
+            font-size: 24px;
+            color: var(--deep-navy);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .menu-item {
+            background: none;
+            border: none;
+            color: var(--deep-navy);
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: rgba(255,255,255,0.6);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 1px solid rgba(10, 12, 107, 0.1);
+            padding-left: 20px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: var(--deep-navy);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            background: transparent;
+            color: var(--text-grey);
+            border: none;
+            font-size: 11px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .btn-logout:hover {
+            color: var(--error-red);
+        }
+
+        /* =========================================
+           3. CONTAINERS & PANELS
+           ========================================= */
+        .view-section {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 0 20px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .view-section.active-view {
+            display: block;
+        }
+
+        .section-title-wrapper {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .section-title-wrapper h1 {
+            font-size: 38px;
+            color: var(--deep-navy);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .section-title-wrapper .sub-text {
+            font-size: 16px;
+            color: var(--text-grey);
+            font-style: italic;
+        }
+
+        /* Glass Panel Styling */
+        .glass-panel,
+        .calendar-container,
+        .profile-card,
+        .profile-details-form {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid white;
+        }
+
+        /* =========================================
+           4. DASHBOARD COMPONENTS
+           ========================================= */
+        .dashboard-header {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .dashboard-header h1 {
+            font-size: 40px;
+            color: var(--deep-navy);
+            margin-bottom: 5px;
+        }
+
+        .sub-text {
+            font-size: 16px;
+            color: var(--text-grey);
+            font-style: italic;
+        }
+
+        .appt-widget {
+            text-align: right;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 20px 30px;
+            border-radius: 16px;
+            border: 1px solid white;
+            box-shadow: var(--shadow-soft);
+            min-width: 300px;
+            border-left: 5px solid var(--deep-navy);
+        }
+
+        .widget-label {
+            color: var(--accent-blue);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 11px;
+        }
+
+        .widget-content {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: 10px;
+            gap: 15px;
+        }
+
+        #nextApptDisplay {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--deep-navy);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            color: var(--error-red);
+            border: 1px solid var(--error-red);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            display: none;
+        }
+
+        .btn-cancel:hover {
+            background: var(--error-red);
+            color: white;
+        }
+
+        /* Calendar */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .cal-nav-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .cal-nav-btn {
+            background: white;
+            border: 1px solid #ddd;
+            color: var(--deep-navy);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cal-nav-btn:hover {
+            background: var(--deep-navy);
+            color: white;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .day-name {
+            font-weight: bold;
+            color: var(--accent-blue);
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .day-cell {
+            height: 90px;
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #eee;
+            background: white;
+            position: relative;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        .day-cell:hover:not(.past):not(.full-booked) {
+            transform: translateY(-3px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 5px 15px rgba(10,12,107,0.05);
+        }
+
+        .day-cell.today {
+            border: 2px solid var(--deep-navy);
+        }
+
+        .day-cell.past {
+            background: #fafafa;
+            color: #ddd;
+            cursor: default;
+        }
+
+        .day-cell.full-booked {
+            background: #fff5f5;
+            color: #d32f2f;
+            cursor: not-allowed;
+        }
+
+        .day-cell.user-booked {
+            background: #e8f5e9;
+            color: var(--success-green);
+            border: 1px solid #a5d6a7;
+        }
+
+        .calendar-legend {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            font-size: 12px;
+            color: var(--text-grey);
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .legend-dot.today {
+            background: var(--deep-navy);
+        }
+
+        .legend-dot.my-appt {
+            background: #e8f5e9;
+            border: 1px solid var(--success-green);
+        }
+
+        .legend-dot.full {
+            background: #fff5f5;
+            border: 1px solid #ef9a9a;
+        }
+
+        .legend-dot.avail {
+            background: white;
+            border: 1px solid #eee;
+        }
+
+        /* =========================================
+           5. GALLERY SECTION
+           ========================================= */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            text-align: left;
+        }
+
+        .gallery-item {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            height: 240px;
+            border: 4px solid white; /* Border only, no container */
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 30px;
+            font-size: 18px;
+            grid-column: 1/-1;
+        }
+
+        /* =========================================
+           6. FEEDBACK SECTION
+           ========================================= */
+        .feedback-panel {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .review-form {
+            border-bottom: 1px solid rgba(10, 12, 107, 0.1);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stars-input {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            font-size: 32px;
+            cursor: pointer;
+            color: #e0e0e0;
+            justify-content: center;
+            transition: 0.3s;
+        }
+
+        .stars-input i:hover {
+            color: #ffe066;
+        }
+
+        .stars-input i.active {
+            color: var(--gold);
+            filter: drop-shadow(0 2px 4px rgba(255, 215, 0, 0.2));
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .review-card {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 15px;
+            border: 1px solid white;
+            align-items: flex-start;
+            box-shadow: 0 5px 15px rgba(10, 12, 107, 0.03);
+            transition: 0.3s;
+        }
+
+        .review-card:hover {
+            background: white;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .review-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+
+        .review-content h4 {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: var(--deep-navy);
+            font-weight: bold;
+        }
+
+        .review-stars {
+            font-size: 11px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .review-text {
+            font-size: 13px;
+            color: var(--deep-navy);
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* =========================================
+           7. ACCOUNT SECTION
+           ========================================= */
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 40px;
+        }
+
+        .profile-card {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #profileAvatar {
+            width: 150px;
+            height: 150px;
+            background: var(--deep-navy);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin: 0 auto 30px auto;
+            border: 6px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 30px rgba(10,12,107,0.1);
+        }
+
+        #profileName {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--deep-navy);
+        }
+
+        #profileEmail {
+            font-size: 14px;
+            color: var(--text-grey);
+        }
+
+        #completionBar {
+            background: var(--deep-navy);
+            width: 0%;
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        /* =========================================
+           8. FORMS & INPUTS
+           ========================================= */
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-grey);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-left: 10px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            border: 1px solid rgba(10, 12, 107, 0.1);
+            border-radius: 50px;
+            background: rgba(255,255,255,0.9);
+            font-size: 14px;
+            color: var(--deep-navy);
+            transition: 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(108, 153, 232, 0.1);
+        }
+
+        .input-field textarea {
+            resize: vertical;
+            height: 80px;
+            border-radius: 20px;
+        }
+
+        .file-upload {
+            background: rgba(249, 250, 255, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px dashed rgba(10, 12, 107, 0.15);
+            text-align: center;
+            margin: 20px 0;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--accent-blue);
+            background: rgba(255,255,255,0.5);
+        }
+
+        .file-upload label {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--deep-navy);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .file-upload label i {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 10px;
+            color: var(--accent-blue);
+        }
+
+        /* =========================================
+           9. MODALS
+           ========================================= */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 12, 107, 0.4);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .popup-box {
+            background: rgba(255,255,255,0.95);
+            width: 90%;
+            max-width: 450px;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+            border: 1px solid white;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .popup-title {
+            font-size: 20px;
+            color: var(--deep-navy);
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .popup-msg {
+            font-size: 14px;
+            color: var(--text-grey);
+            margin-bottom: 25px;
+        }
+
+        .btn-popup {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            border: none;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            min-width: 120px;
+        }
+
+        .btn-confirm {
+            background: var(--deep-navy);
+            color: white;
+            box-shadow: 0 5px 15px rgba(10, 12, 107, 0.2);
+        }
+
+        .btn-confirm:hover {
+            background: #1a1d85;
+            transform: translateY(-2px);
+        }
+
+        .btn-cancel-popup {
+            background: transparent;
+            border: 1px solid #ccc;
+            color: var(--text-grey);
+        }
+
+        .btn-cancel-popup:hover {
+            border-color: var(--deep-navy);
+            color: var(--deep-navy);
+        }
+
+        .popup-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Time Grid & Payments */
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .time-btn {
+            padding: 15px;
+            border: 1px solid #eee;
+            background: #f9f9f9;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--deep-navy);
+            transition: 0.2s;
+            font-size: 12px;
+        }
+
+        .time-btn:hover {
+            border-color: var(--deep-navy);
+            background: white;
+        }
+
+        .time-btn.selected {
+            background: var(--deep-navy);
+            color: white;
+            border-color: var(--deep-navy);
+            box-shadow: 0 5px 15px rgba(10,12,107,0.2);
+        }
+
+        .time-btn:disabled {
+            background: #f5f5f5;
+            color: #ccc;
+            border-color: transparent;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        .payment-option {
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .payment-option.selected {
+            border-color: var(--deep-navy);
+            background: #f0f4ff;
+            box-shadow: 0 5px 15px rgba(10, 12, 107, 0.1);
+        }
+
+        .qr-container {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .qr-container img {
+            width: 180px;
+            height: 180px;
+            border: 2px solid var(--deep-navy);
+            border-radius: 10px;
+        }
+
+        .receipt-container {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            background: #fffcf5;
+            text-align: left;
+            margin-bottom: 20px;
+            font-family: monospace;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .receipt-total {
+            border-top: 1px solid black;
+            margin-top: 10px;
+            padding-top: 10px;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            .profile-layout { grid-template-columns: 1fr; }
+            .dashboard-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+        }
     </style>
 </head>
 <body>
 
     <nav>
         <div class="logo">Bléum Nails</div>
-        
-        <div class="hamburger" id="hamburgerBtn">
-            <i class="fa-solid fa-bars"></i>
-        </div>
-
-        <div class="menu" id="navMenu">
-            <a href="#" class="active">Dashboard</a>
-            <a href="#">Book Now</a>
-            <a href="#">My History</a>
-            <a href="profile.html">Profile</a>
+        <div class="menu">
+            <button class="menu-item active" onclick="app.switchView('dashboard')">Dashboard</button>
+            <button class="menu-item" onclick="app.switchView('gallery')">Gallery</button>
+            <button class="menu-item" onclick="app.switchView('feedback')">Feedback</button>
+            <button class="menu-item" onclick="app.switchView('account')">Account</button>
             
             <div class="user-profile">
-                <div class="user-avatar" id="navAvatar">M</div>
-                <span id="navName">Micah</span>
+                <div class="user-avatar" id="navAvatar">U</div>
+                <button class="btn-logout" onclick="app.logoutRequest()">Log Out</button>
             </div>
-
-            <button id="logoutBtn" class="btn-logout">Log Out</button>
         </div>
     </nav>
 
-    <div class="dashboard-container">
-        
-        <div class="welcome-header">
-            <h1 id="welcomeTitle">Welcome back, Micah.</h1>
-            <p>Here is an overview of your nail care journey.</p>
-        </div>
-
-        <div class="dashboard-grid">
-            <div class="glass-card">
-                <div class="card-header">
-                    <h3>Next Appointment</h3>
-                    <i class="fa-regular fa-calendar-check" style="font-size: 20px; color: var(--accent-blue);"></i>
-                </div>
-                
-                <div class="next-appointment">
-                    <div class="date-box">
-                        <span>24</span>
-                        <small>OCT</small>
-                    </div>
-                    <div class="appt-details">
-                        <h4>Gel Manicure & Pedicure</h4>
-                        <p><i class="fa-regular fa-clock"></i> 10:00 AM - 12:00 PM</p>
-                        <p><i class="fa-solid fa-user-tag"></i> Artist: Sarah</p>
-                        <span class="status-badge">Confirmed</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="glass-card quick-book">
-                <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 40px; color: var(--deep-navy); margin-bottom: 10px;"></i>
-                <h3>Ready for a refresh?</h3>
-                <p style="font-size: 13px; color: #666; margin-bottom: 10px;">Check available slots now.</p>
-                <button class="btn-book-large" onclick="alert('Opening Booking Modal...')">Book Appointment</button>
-            </div>
-        </div>
-
-        <div class="glass-card history-section">
-            <div class="card-header">
-                <h3>Recent History</h3>
-                <a href="#" style="font-size: 12px; color: var(--accent-blue); text-decoration: none;">View All</a>
+    <section id="dashboardSection" class="view-section active-view">
+        <div class="dashboard-header">
+            <div>
+                <h1>Hello, <span id="dashName">Client</span>.</h1>
+                <p class="sub-text">Select a date below to book your next session.</p>
             </div>
             
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Service</th>
-                            <th>Artist</th>
-                            <th>Status</th>
-                            <th>Price</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Oct 10, 2025</td>
-                            <td>Soft Gel Extensions</td>
-                            <td>Sarah</td>
-                            <td style="color: #1e7e34; font-weight: bold;">Completed</td>
-                            <td>$55.00</td>
-                        </tr>
-                        <tr>
-                            <td>Sep 22, 2025</td>
-                            <td>Classic Pedicure</td>
-                            <td>Jenny</td>
-                            <td style="color: #1e7e34; font-weight: bold;">Completed</td>
-                            <td>$35.00</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="appt-widget">
+                <small class="widget-label">Upcoming Appointment</small>
+                <div class="widget-content">
+                    <span id="nextApptDisplay">No Bookings</span>
+                    <button id="cancelApptBtn" class="btn-cancel" onclick="app.cancelBookingRequest()">Cancel</button>
+                </div>
             </div>
         </div>
 
+        <div class="calendar-container glass-panel">
+            <div class="calendar-header">
+                <h2 id="currentMonthYear">Month Year</h2>
+                <div class="cal-nav-wrapper">
+                    <button class="cal-nav-btn" onclick="app.changeMonth(-1)">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="cal-nav-btn" onclick="app.changeMonth(1)">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="calendar-grid" id="calendarGrid"></div>
+            
+            <div class="calendar-legend">
+                <div class="legend-item"><div class="legend-dot today"></div> Today</div>
+                <div class="legend-item"><div class="legend-dot my-appt"></div> My Appt</div>
+                <div class="legend-item"><div class="legend-dot full"></div> Fully Booked</div>
+                <div class="legend-item"><div class="legend-dot avail"></div> Available</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallerySection" class="view-section">
+        <div class="section-title-wrapper">
+            <h1>My Inspiration Gallery</h1>
+            <p class="sub-text">A collection of images you uploaded for your appointments.</p>
+        </div>
+
+        <div class="gallery-grid" id="galleryContainer"></div>
+    </section>
+
+    <section id="feedbackSection" class="view-section">
+        <div class="section-title-wrapper">
+            <h1>Client Reviews</h1>
+            <p class="sub-text">Share your experience with us.</p>
+        </div>
+
+        <div class="glass-panel feedback-panel">
+            <div class="review-form">
+                <h3 style="margin-bottom: 20px; font-weight: bold; color: var(--deep-navy);">Leave a Review</h3>
+                
+                <div class="stars-input" id="starRating">
+                    <i class="fa-solid fa-star" data-val="1"></i>
+                    <i class="fa-solid fa-star" data-val="2"></i>
+                    <i class="fa-solid fa-star" data-val="3"></i>
+                    <i class="fa-solid fa-star" data-val="4"></i>
+                    <i class="fa-solid fa-star" data-val="5"></i>
+                </div>
+
+                <div class="input-group">
+                    <textarea id="reviewText" class="input-field" rows="3" placeholder="Tell us about your experience..."></textarea>
+                </div>
+
+                <div class="file-upload">
+                    <label><i class="fa-solid fa-camera"></i> Upload Finished Nails Photo</label>
+                    <input type="file" id="reviewImage" accept="image/*">
+                </div>
+
+                <button class="btn-popup btn-confirm" style="width: 100%; max-width: 300px; margin-top: 15px;" onclick="app.submitReview()">Post Review</button>
+            </div>
+
+            <div class="review-list-wrapper">
+                <h3 style="margin-bottom: 20px; font-weight: bold; color: var(--deep-navy); text-align: center; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Recent Feedback</h3>
+                <div class="review-list" id="reviewsList"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="accountSection" class="view-section">
+        <div class="section-title-wrapper">
+            <h1>Account Details</h1>
+        </div>
+
+        <div class="profile-layout">
+            <div class="glass-panel profile-card">
+                <div class="user-avatar" id="profileAvatar">U</div>
+                <h2 id="profileName">User Name</h2>
+                <p id="profileEmail">email@example.com</p>
+                <div style="margin-top: 40px; text-align: left; width: 80%; margin-left: auto; margin-right: auto;">
+                    <small style="font-weight: bold; color: var(--deep-navy); letter-spacing: 1px;">PROFILE COMPLETION</small>
+                    <div style="background: #eee; height: 6px; border-radius: 10px; overflow: hidden; margin-top: 8px;">
+                        <div id="completionBar"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-panel profile-details-form">
+                <div class="detail-row">
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" id="editName" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="editPhone" class="input-field" placeholder="Required for Booking">
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="input-group">
+                        <label>Age</label>
+                        <input type="number" id="editAge" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Sex</label>
+                        <select id="editSex" class="input-field">
+                            <option value="">Select</option>
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group" style="margin-bottom: 30px;">
+                    <label>Allergies / Medical Conditions</label>
+                    <textarea id="editAllergies" class="input-field" rows="3" placeholder="Any allergies or conditions regarding your nails or skin?"></textarea>
+                </div>
+                <button class="btn-popup btn-confirm" style="width:100%" onclick="app.saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="alertPopup" class="popup-overlay">
+        <div class="popup-box">
+            <h3 id="alertTitle" class="popup-title">Notification</h3>
+            <p id="alertMessage" class="popup-msg">Message</p>
+            <div class="popup-actions">
+                <button class="btn-popup btn-confirm" onclick="app.closeAlert()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmPopup" class="popup-overlay">
+        <div class="popup-box">
+            <h3 id="confirmTitle" class="popup-title">Confirm</h3>
+            <p id="confirmMessage" class="popup-msg">Sure?</p>
+            <div class="popup-actions">
+                <button class="btn-popup btn-cancel-popup" onclick="app.closeConfirm()">Cancel</button>
+                <button class="btn-popup btn-confirm" id="confirmOkBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bookingModal" class="popup-overlay">
+        <div class="popup-box" style="max-width: 500px;">
+            <h2 class="popup-title">Book Appointment</h2>
+            <p id="selectedDateDisplay" style="color: var(--accent-blue); font-weight: bold; margin-bottom: 20px; font-style: italic;"></p>
+            <div class="input-group" style="text-align: left;">
+                <label>Select Time Slot</label>
+                <div class="time-grid">
+                    <button class="time-btn" id="slot-08:00 AM" onclick="app.selectTime(this, '08:00 AM')">08:00 AM</button>
+                    <button class="time-btn" id="slot-12:00 NN" onclick="app.selectTime(this, '12:00 NN')">12:00 NN</button>
+                    <button class="time-btn" id="slot-04:00 PM" onclick="app.selectTime(this, '04:00 PM')">04:00 PM</button>
+                </div>
+            </div>
+            <div class="input-group" style="text-align: left; margin-top: 20px;">
+                <label>Service Type</label>
+                <select id="serviceType" class="input-field">
+                    <option value="Manicure">Classic Manicure</option>
+                    <option value="Soft Gel">Soft Gel Extensions</option>
+                    <option value="Nail Art">Nail Art Design</option>
+                    <option value="Removal">Nail Removal</option>
+                </select>
+            </div>
+            <div class="file-upload">
+                <label>Inspiration Photo (Optional)</label>
+                <input type="file" id="designImage" accept="image/*">
+            </div>
+            <div class="popup-actions" style="margin-top: 30px;">
+                <button class="btn-popup btn-cancel-popup" onclick="app.closeModals()">Cancel</button>
+                <button class="btn-popup btn-confirm" onclick="app.openPaymentModal()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="popup-overlay">
+        <div class="popup-box" style="max-width: 450px;">
+            <h2 class="popup-title">Booking Fee</h2>
+            <p class="popup-msg">A <strong>non-refundable</strong> fee of ₱150.00 is required.</p>
+            
+            <div class="input-group">
+                <label>Payment Method</label>
+                <div class="payment-option selected">
+                    <span style="font-weight: bold;">GCash</span>
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+            </div>
+
+            <div id="gcashQR" class="qr-container" style="display: block;">
+                <p style="font-size: 12px; margin-bottom: 10px;">Scan QR Code to Pay</p>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=09123456789" alt="GCash QR">
+            </div>
+
+            <div class="popup-actions" style="margin-top: 30px;">
+                <button class="btn-popup btn-cancel-popup" onclick="app.closeModals()">Cancel</button>
+                <button class="btn-popup btn-confirm" onclick="app.confirmBooking()">I Have Paid</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="receiptModal" class="popup-overlay">
+        <div class="popup-box" style="max-width: 400px;">
+            <h2 class="popup-title">Payment Successful</h2>
+            <i class="fa-solid fa-circle-check" style="font-size: 50px; color: var(--success-green); margin: 20px 0;"></i>
+            
+            <div class="receipt-container">
+                <div style="text-align: center; margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+                    <strong>BLÉUM NAILS</strong><br>Official Receipt
+                </div>
+                <div class="receipt-row"><span>Date:</span> <span id="recDate"></span></div>
+                <div class="receipt-row"><span>ID:</span> <span id="recId"></span></div>
+                <div class="receipt-row"><span>Client:</span> <span id="recName"></span></div> <div class="receipt-row"><span>Service:</span> <span id="recService"></span></div>
+                <div class="receipt-row receipt-total"><span>TOTAL:</span> <span>₱150.00</span></div>
+            </div>
+            
+            <div class="popup-actions">
+                <button class="btn-popup btn-confirm" onclick="app.closeReceipt()">Download & Close</button>
+            </div>
+        </div>
     </div>
 
     <script>
-        // --- AUTO-UPDATE NAVBAR & WELCOME ---
-        document.addEventListener('DOMContentLoaded', () => {
-            const savedData = JSON.parse(localStorage.getItem('userProfile'));
+        const AppConfig = {
+            slots: ['08:00 AM', '12:00 NN', '04:00 PM']
+        };
 
-            if (savedData && savedData.fullName) {
-                const fullName = savedData.fullName;
-                const firstName = fullName.split(' ')[0]; // Extract first name
-                const initial = fullName.charAt(0).toUpperCase();
+        const AppState = {
+            currentUser: null,
+            currentDate: new Date(),
+            selectedDateObj: null,
+            selectedTime: null,
+            uploadedImage: null,
+            reviewImage: null,
+            currentRating: 0
+        };
 
-                // 1. Update Navbar
-                const navName = document.getElementById('navName');
-                const navAvatar = document.getElementById('navAvatar');
-                if(navName) navName.innerText = firstName;
-                if(navAvatar) navAvatar.innerText = initial;
+        const app = {
+            init: function() {
+                // Fix: Prevent month skipping bugs
+                AppState.currentDate.setDate(1);
+                
+                this.checkAuth();
+                this.renderCalendar();
+                this.setupListeners();
+                this.renderGallery();
+                this.renderReviews();
+            },
 
-                // 2. Update Welcome Message
-                const welcomeTitle = document.getElementById('welcomeTitle');
-                if(welcomeTitle) welcomeTitle.innerText = `Welcome back, ${firstName}.`;
+            setupListeners: function() {
+                const bookingInput = document.getElementById('designImage');
+                if (bookingInput) {
+                    bookingInput.addEventListener('change', (e) => this.handleImageUpload(e, 'booking'));
+                }
+
+                const reviewInput = document.getElementById('reviewImage');
+                if (reviewInput) {
+                    reviewInput.addEventListener('change', (e) => this.handleImageUpload(e, 'review'));
+                }
+
+                document.querySelectorAll('#starRating i').forEach(star => {
+                    star.addEventListener('click', (e) => {
+                        const val = parseInt(e.target.dataset.val);
+                        AppState.currentRating = val;
+                        this.updateStarVisuals(val);
+                    });
+                });
+            },
+
+            updateStarVisuals: function(val) {
+                document.querySelectorAll('#starRating i').forEach(s => {
+                    const starVal = parseInt(s.dataset.val);
+                    if (starVal <= val) {
+                        s.classList.add('active');
+                        s.classList.remove('fa-regular');
+                        s.classList.add('fa-solid');
+                    } else {
+                        s.classList.remove('active');
+                        s.classList.remove('fa-solid');
+                        s.classList.add('fa-regular');
+                    }
+                });
+            },
+
+            handleImageUpload: function(e, type) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        if (type === 'booking') {
+                            AppState.uploadedImage = reader.result;
+                        }
+                        if (type === 'review') {
+                            AppState.reviewImage = reader.result;
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            },
+
+            checkAuth: function() {
+                const storedUser = sessionStorage.getItem('currentUser');
+                if (!storedUser) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                AppState.currentUser = JSON.parse(storedUser);
+
+                const firstName = (AppState.currentUser.fullName || "Client").split(' ')[0];
+                const initial = firstName.charAt(0).toUpperCase();
+
+                document.getElementById('dashName').innerText = firstName;
+                document.getElementById('navAvatar').innerText = initial;
+                document.getElementById('profileAvatar').innerText = initial;
+                document.getElementById('profileName').innerText = AppState.currentUser.fullName || "Guest";
+                document.getElementById('profileEmail').innerText = AppState.currentUser.email;
+
+                document.getElementById('editName').value = AppState.currentUser.fullName || "";
+                document.getElementById('editPhone').value = AppState.currentUser.phone || "";
+                document.getElementById('editAge').value = AppState.currentUser.age || "";
+                document.getElementById('editSex').value = AppState.currentUser.sex || "";
+                document.getElementById('editAllergies').value = AppState.currentUser.allergies || "";
+
+                this.updateProgressBar();
+                this.updateAppointmentWidget();
+            },
+
+            updateProgressBar: function() {
+                let count = 0;
+                if (AppState.currentUser.fullName) count++;
+                if (AppState.currentUser.phone) count++;
+                if (AppState.currentUser.age) count++;
+                if (AppState.currentUser.sex) count++;
+                
+                const percentage = (count / 4) * 100;
+                document.getElementById('completionBar').style.width = percentage + "%";
+            },
+
+            updateAppointmentWidget: function() {
+                const savedAppt = localStorage.getItem(`appt_${AppState.currentUser.email}`);
+                const display = document.getElementById('nextApptDisplay');
+                const btn = document.getElementById('cancelApptBtn');
+
+                if (savedAppt) {
+                    const appt = JSON.parse(savedAppt);
+
+                    if (appt.status === "Completed") {
+                        display.innerText = "Completed";
+                        display.style.color = "#999";
+                        btn.style.display = "none";
+                    } else {
+                        display.innerText = `${appt.date} @ ${appt.time}`;
+                        display.style.color = "var(--success-green)";
+                        btn.style.display = "inline-block";
+                    }
+                } else {
+                    display.innerText = "No Bookings";
+                    display.style.color = "var(--deep-navy)";
+                    btn.style.display = "none";
+                }
+            },
+
+            saveProfile: function() {
+                AppState.currentUser.fullName = document.getElementById('editName').value;
+                AppState.currentUser.phone = document.getElementById('editPhone').value;
+                AppState.currentUser.age = document.getElementById('editAge').value;
+                AppState.currentUser.sex = document.getElementById('editSex').value;
+                AppState.currentUser.allergies = document.getElementById('editAllergies').value;
+
+                if (!AppState.currentUser.fullName || !AppState.currentUser.phone) {
+                    this.showAlert("Incomplete", "Name and Phone Number are required.");
+                    return;
+                }
+
+                sessionStorage.setItem('currentUser', JSON.stringify(AppState.currentUser));
+                
+                let allUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+                const idx = allUsers.findIndex(u => u.email === AppState.currentUser.email);
+                
+                if (idx !== -1) {
+                    allUsers[idx] = { ...allUsers[idx], ...AppState.currentUser };
+                    localStorage.setItem('registeredUsers', JSON.stringify(allUsers));
+                }
+                
+                this.showAlert("Success", "Profile updated successfully.");
+                this.checkAuth();
+            },
+
+            switchView: function(viewName) {
+                document.querySelectorAll('.menu-item').forEach(btn => btn.classList.remove('active'));
+                
+                const buttons = document.querySelectorAll('.menu-item');
+                buttons.forEach(btn => {
+                    if(btn.textContent.toLowerCase().includes(viewName)) btn.classList.add('active');
+                });
+
+                document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active-view'));
+                document.getElementById(`${viewName}Section`).classList.add('active-view');
+                
+                if (viewName === 'gallery') {
+                    this.renderGallery();
+                }
+            },
+
+            renderGallery: function() {
+                const container = document.getElementById('galleryContainer');
+                container.innerHTML = '';
+                const allBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+                
+                const userImages = allBookings
+                    .filter(b => b.clientEmail === AppState.currentUser.email && b.referenceImage)
+                    .map(b => b.referenceImage);
+
+                if (userImages.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No inspiration photos uploaded yet.</div>';
+                    return;
+                }
+                
+                userImages.forEach(imgSrc => {
+                    const div = document.createElement('div');
+                    div.className = 'gallery-item';
+                    div.innerHTML = `<img src="${imgSrc}" alt="Nail Inspo">`;
+                    container.appendChild(div);
+                });
+            },
+
+            submitReview: function() {
+                const text = document.getElementById('reviewText').value;
+                
+                if (!AppState.currentRating || !text) {
+                    this.showAlert("Error", "Please provide a rating and comment.");
+                    return;
+                }
+
+                const newReview = {
+                    name: AppState.currentUser.fullName || "Anonymous",
+                    rating: AppState.currentRating,
+                    comment: text,
+                    image: AppState.reviewImage,
+                    date: new Date().toLocaleDateString()
+                };
+
+                let reviews = JSON.parse(localStorage.getItem('clientReviews')) || [];
+                reviews.unshift(newReview);
+                localStorage.setItem('clientReviews', JSON.stringify(reviews));
+
+                this.showAlert("Thank You", "Review posted successfully!");
+                
+                document.getElementById('reviewText').value = '';
+                document.getElementById('reviewImage').value = '';
+                AppState.reviewImage = null;
+                AppState.currentRating = 0;
+                this.updateStarVisuals(0);
+                
+                this.renderReviews();
+            },
+
+            renderReviews: function() {
+                const list = document.getElementById('reviewsList');
+                list.innerHTML = '';
+                const reviews = JSON.parse(localStorage.getItem('clientReviews')) || [];
+
+                if (reviews.length === 0) {
+                    reviews.push({
+                        name: "Micah (Admin)",
+                        rating: 5,
+                        comment: "Welcome to Bleum Nails! Post your first review here.",
+                        date: "Admin",
+                        image: null
+                    });
+                }
+
+                reviews.forEach(r => {
+                    let starsHtml = '';
+                    for (let i = 0; i < 5; i++) {
+                        if (i < r.rating) {
+                            starsHtml += '<i class="fa-solid fa-star"></i>';
+                        } else {
+                            starsHtml += '<i class="fa-regular fa-star"></i>';
+                        }
+                    }
+
+                    const imgHtml = r.image 
+                        ? `<img src="${r.image}" class="review-img">` 
+                        : `<div class="review-img" style="background:#ddd;display:flex;align-items:center;justify-content:center;font-size:10px;">No Photo</div>`;
+
+                    const card = document.createElement('div');
+                    card.className = 'review-card';
+                    card.innerHTML = `
+                        ${imgHtml}
+                        <div class="review-content">
+                            <h4>${r.name} <small style="font-weight:normal;font-size:11px;color:#999;">${r.date}</small></h4>
+                            <div class="review-stars">${starsHtml}</div>
+                            <p class="review-text">"${r.comment}"</p>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+            },
+
+            renderCalendar: function() {
+                const grid = document.getElementById('calendarGrid');
+                const monthHeader = document.getElementById('currentMonthYear');
+                grid.innerHTML = '';
+                
+                ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
+                    const div = document.createElement('div');
+                    div.className = 'day-name';
+                    div.innerText = d;
+                    grid.appendChild(div);
+                });
+
+                const year = AppState.currentDate.getFullYear();
+                const month = AppState.currentDate.getMonth();
+                monthHeader.innerText = new Date(year, month).toLocaleString('default', {
+                    month: 'long',
+                    year: 'numeric'
+                }).toUpperCase();
+
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const myAppt = JSON.parse(localStorage.getItem(`appt_${AppState.currentUser.email}`));
+                const allBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+
+                for (let i = 0; i < firstDay; i++) {
+                    grid.appendChild(document.createElement('div'));
+                }
+
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.className = 'day-cell';
+                    dayDiv.innerText = i;
+                    
+                    const checkDateStr = new Date(year, month, i).toDateString();
+                    const isFull = allBookings.filter(b => b.date === checkDateStr).length >= 3;
+
+                    if (new Date(year, month, i) < today) {
+                        dayDiv.classList.add('past');
+                    } else if (myAppt && myAppt.date === checkDateStr) {
+                        dayDiv.classList.add('user-booked');
+
+                        if (myAppt.status === "Completed") {
+                            dayDiv.style.backgroundColor = "#e0e0e0";
+                            dayDiv.style.color = "#666";
+                            dayDiv.style.border = "1px solid #ccc";
+                            dayDiv.innerHTML += `<div style="font-size:9px; font-weight:bold; margin-top:2px; color:#333;">DONE</div>`;
+                            dayDiv.onclick = () => this.showAlert("Finished", "This appointment has been completed.");
+                        } else {
+                            dayDiv.onclick = () => this.showAlert("My Appointment", `Booked @ ${myAppt.time}`);
+                        }
+                    } else if (isFull) {
+                        dayDiv.classList.add('full-booked');
+                        dayDiv.onclick = () => this.showAlert("Full", "No slots available.");
+                    } else {
+                        dayDiv.onclick = () => this.openBookingModal(i);
+                    }
+
+                    if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                        dayDiv.classList.add('today');
+                    }
+                    grid.appendChild(dayDiv);
+                }
+            },
+
+            changeMonth: function(step) {
+                AppState.currentDate.setMonth(AppState.currentDate.getMonth() + step);
+                this.renderCalendar();
+            },
+
+            openBookingModal: function(day) {
+                const existingAppt = JSON.parse(localStorage.getItem(`appt_${AppState.currentUser.email}`));
+
+                if (existingAppt && existingAppt.status !== "Completed") {
+                    this.showAlert("Active Booking", "You already have an active appointment.");
+                    return;
+                }
+
+                if (!AppState.currentUser.phone || !AppState.currentUser.age) {
+                    this.showAlert("Incomplete", "Update profile first.");
+                    this.switchView('account');
+                    return;
+                }
+
+                AppState.selectedDateObj = new Date(AppState.currentDate.getFullYear(), AppState.currentDate.getMonth(), day);
+                const dateStr = AppState.selectedDateObj.toDateString();
+                document.getElementById('selectedDateDisplay').innerText = dateStr;
+                document.getElementById('bookingModal').style.display = 'flex';
+
+                const allBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+                const takenTimes = allBookings.filter(b => b.date === dateStr).map(b => b.time);
+
+                AppConfig.slots.forEach(slot => {
+                    const btn = document.getElementById(`slot-${slot}`);
+                    if (takenTimes.includes(slot)) {
+                        btn.disabled = true;
+                        btn.innerText = "Taken";
+                        btn.classList.remove('selected');
+                    } else {
+                        btn.disabled = false;
+                        btn.innerText = slot;
+                        btn.classList.remove('selected');
+                    }
+                });
+                
+                AppState.selectedTime = null;
+                AppState.uploadedImage = null;
+                document.getElementById('designImage').value = "";
+            },
+
+            selectTime: function(btn, time) {
+                AppState.selectedTime = time;
+                document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+            },
+
+            openPaymentModal: function() {
+                if (!AppState.selectedTime) {
+                    this.showAlert("Required", "Please select a time slot.");
+                    return;
+                }
+                document.getElementById('bookingModal').style.display = 'none';
+                document.getElementById('paymentModal').style.display = 'flex';
+            },
+
+            confirmBooking: function() {
+                const payBtn = document.querySelector('#paymentModal .btn-confirm');
+                const originalText = payBtn.innerText;
+                payBtn.innerText = "Processing...";
+                payBtn.disabled = true;
+
+                setTimeout(() => {
+                    const dateStr = AppState.selectedDateObj.toDateString();
+                    const allBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+
+                    // 1. Check availability
+                    if (allBookings.filter(b => b.date === dateStr).length >= 3) {
+                        this.showAlert("Error", "Date is now full.");
+                        this.closeModals();
+                        this.resetPayButton(payBtn, originalText);
+                        return;
+                    }
+
+                    if (allBookings.some(b => b.date === dateStr && b.time === AppState.selectedTime)) {
+                        this.showAlert("Error", "Slot taken. Restarting.");
+                        this.closeModals();
+                        this.resetPayButton(payBtn, originalText);
+                        return;
+                    }
+
+                    // 2. Create Booking Object
+                    const newBooking = {
+                        id: Math.floor(100000 + Math.random() * 900000), // Better ID generation
+                        date: dateStr,
+                        time: AppState.selectedTime,
+                        service: document.getElementById('serviceType').value,
+                        clientName: AppState.currentUser.fullName,
+                        clientEmail: AppState.currentUser.email,
+                        clientPhone: AppState.currentUser.phone,
+                        clientAge: AppState.currentUser.age,
+                        clientSex: AppState.currentUser.sex,
+                        notes: AppState.currentUser.allergies,
+                        referenceImage: AppState.uploadedImage,
+                        paymentStatus: "Paid",
+                        status: "Confirmed",
+                        amount: 150
+                    };
+
+                    // 3. Save Data
+                    localStorage.setItem(`appt_${AppState.currentUser.email}`, JSON.stringify(newBooking));
+                    allBookings.push(newBooking);
+                    localStorage.setItem('allBookings', JSON.stringify(allBookings));
+
+                    // 4. FORCE UI UPDATE (Do this before showing receipt)
+                    this.renderCalendar();
+                    this.updateAppointmentWidget();
+
+                    // 5. Show Receipt
+                    this.resetPayButton(payBtn, originalText);
+                    this.showReceipt(newBooking);
+
+                }, 1000);
+            },
+
+            resetPayButton: function(btn, text) {
+                btn.innerText = text;
+                btn.disabled = false;
+            },
+
+            showReceipt: function(booking) {
+                document.getElementById('paymentModal').style.display = 'none';
+                document.getElementById('recDate').innerText = new Date().toLocaleDateString();
+                document.getElementById('recId').innerText = "#" + booking.id;
+                document.getElementById('recName').innerText = booking.clientName;
+                document.getElementById('recService').innerText = booking.service;
+                document.getElementById('receiptModal').style.display = 'flex';
+            },
+
+            closeReceipt: function() {
+                document.getElementById('receiptModal').style.display = 'none';
+                this.showAlert("Booked", "Appointment confirmed! Check Dashboard.");
+                
+                // Double check updates
+                this.renderCalendar();
+                this.updateAppointmentWidget();
+            },
+
+            cancelBookingRequest: function() {
+                this.showConfirm("Cancel", "Are you sure? Fee is non-refundable.", () => {
+                    const myAppt = JSON.parse(localStorage.getItem(`appt_${AppState.currentUser.email}`));
+                    if (myAppt) {
+                        let allBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+                        
+                        allBookings = allBookings.filter(b => !(b.date === myAppt.date && b.time === myAppt.time && b.clientEmail === AppState.currentUser.email));
+                        
+                        localStorage.setItem('allBookings', JSON.stringify(allBookings));
+                        localStorage.removeItem(`appt_${AppState.currentUser.email}`);
+                        
+                        this.showAlert("Cancelled", "Appointment cancelled.");
+                        this.updateAppointmentWidget();
+                        this.renderCalendar();
+                    }
+                });
+            },
+
+            showAlert: function(title, msg) {
+                document.getElementById('alertTitle').innerText = title;
+                document.getElementById('alertMessage').innerText = msg;
+                document.getElementById('alertPopup').style.display = 'flex';
+            },
+
+            closeAlert: function() {
+                document.getElementById('alertPopup').style.display = 'none';
+            },
+
+            showConfirm: function(title, msg, callback) {
+                document.getElementById('confirmTitle').innerText = title;
+                document.getElementById('confirmMessage').innerText = msg;
+                
+                const okBtn = document.getElementById('confirmOkBtn');
+                const newOkBtn = okBtn.cloneNode(true);
+                okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+
+                newOkBtn.addEventListener('click', () => {
+                    this.closeConfirm();
+                    callback();
+                });
+                document.getElementById('confirmPopup').style.display = 'flex';
+            },
+
+            closeConfirm: function() {
+                document.getElementById('confirmPopup').style.display = 'none';
+            },
+
+            closeModals: function() {
+                document.querySelectorAll('.popup-overlay').forEach(m => m.style.display = 'none');
+            },
+
+            logoutRequest: function() {
+                this.showConfirm("Log Out", "Are you sure?", () => {
+                    sessionStorage.clear();
+                    window.location.href = "login.html";
+                });
             }
-        });
+        };
 
-        // Mobile Menu Toggle
-        const hamburgerBtn = document.getElementById('hamburgerBtn');
-        const navMenu = document.getElementById('navMenu');
-        const icon = hamburgerBtn.querySelector('i');
-
-        hamburgerBtn.addEventListener('click', () => {
-            navMenu.classList.toggle('active');
-            
-            if (navMenu.classList.contains('active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
-            } else {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            }
-        });
-
-        // Logout Logic
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            if(confirm("Are you sure you want to log out?")) {
-                sessionStorage.clear();
-                window.location.href = "login.html";
-            }
-        });
+        document.addEventListener('DOMContentLoaded', () => app.init());
     </script>
-
 </body>
 </html>
