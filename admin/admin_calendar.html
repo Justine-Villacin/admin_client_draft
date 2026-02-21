@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Calendar - Bléum Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="stylesheet" href="../css/admin_global.css">
+    <link rel="stylesheet" href="../css/admin_calendar.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">Bléum Admin</div>
+        <ul class="nav-links">
+            <li><a href="admin_dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="admin_appointments.html"><i class="fas fa-clipboard-list"></i> Appointments</a></li>
+            <li><a href="admin_calendar.html" class="active"><i class="fas fa-calendar-check"></i> Calendar</a></li>
+            <li><a href="admin_receipt.html"><i class="fas fa-receipt"></i> Receipts</a></li> 
+            <li><a href="admin_gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
+            <li><a href="admin_services.html"><i class="fas fa-wand-magic-sparkles"></i> Services</a></li>
+            <li><a href="admin_messages.html"><i class="fas fa-envelope"></i> Messages</a></li>
+            <li><a href="admin_customers.html"><i class="fas fa-users"></i> Customers</a></li>
+            <li><a href="admin_feedback.html"><i class="fas fa-star"></i> Feedback</a></li>
+        </ul>
+        <div style="margin-top:auto;"><button class="logout-btn" onclick="logoutRequest()">Logout</button></div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Calendar</h1>
+            <p id="headerDate"></p>
+        </header>
+
+        <div class="white-container calendar-panel">
+            <div class="calendar-header">
+                <button class="btn-nav-cal" onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                <span id="calMonthYear">MONTH YEAR</span>
+                <button class="btn-nav-cal" onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            
+            <div class="calendar-grid">
+                <div class="day-header">Sun</div>
+                <div class="day-header">Mon</div>
+                <div class="day-header">Tue</div>
+                <div class="day-header">Wed</div>
+                <div class="day-header">Thu</div>
+                <div class="day-header">Fri</div>
+                <div class="day-header">Sat</div>
+            </div>
+            
+            <div class="calendar-grid" id="adminCalendarGrid">
+                </div>
+        </div>
+    </div>
+
+    <div id="slotModal" class="popup-overlay" onclick="closeModal('slotModal', event)">
+        <div class="popup-box">
+            <h3 id="modalDateTitle" class="popup-title">Date Name Here</h3>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button id="btnBlockAll" class="btn-block-all" onclick="blockEntireDay()">
+                    <i class="fas fa-ban"></i> Block Remaining
+                </button>
+                <button id="btnUnblockAll" class="btn-block-all" style="border-color: #2e7d32; color: #2e7d32;" onclick="unblockEntireDay()">
+                    <i class="fas fa-check-circle"></i> Unblock Day
+                </button>
+            </div>
+
+            <div id="slotListContainer" class="slot-list"></div>
+
+            <div class="add-slot-container" style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px; display: flex; gap: 10px; align-items: center;">
+                <label style="font-size:12px; font-weight:bold; color:var(--deep-navy); white-space: nowrap;">Add Slot:</label>
+                <input type="time" id="customSlotTime" class="styled-input" style="flex:1; padding: 8px;">
+                <button class="btn-primary" style="padding: 8px 15px; font-size: 12px; width: auto;" onclick="addCustomSlot()">Add</button>
+            </div>
+
+            <div class="popup-actions" style="margin-top:20px;">
+                <button class="btn-popup-cancel" onclick="closeModal('slotModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="manualBookModal" class="popup-overlay" onclick="closeModal('manualBookModal', event)">
+        <div class="popup-box" style="width: 450px;"> 
+            <h3 class="popup-title">Add Booking</h3>
+            <p id="bookSlotInfo" class="popup-message" style="margin-bottom:15px;"></p>
+            
+            <form class="form-grid" onsubmit="event.preventDefault(); confirmManualBooking();">
+                <div class="form-group">
+                    <label>Client Name *</label>
+                    <input type="text" id="manualClientName" class="styled-input" placeholder="Enter name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Contact Number *</label>
+                    <input type="text" id="manualContact" class="styled-input" placeholder="0912 345 6789" maxlength="13" oninput="formatPhoneNumber(this)" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Service *</label>
+                    <select id="manualService" class="styled-input" required>
+                        <option value="" disabled selected>Select a Service...</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Notes / Allergies (Optional)</label>
+                    <textarea id="manualNotes" class="styled-input" rows="2" placeholder="Any allergies or requests?"></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Reference Photo (Optional)</label>
+                    <input type="file" id="manualRefImage" class="styled-input" accept="image/*">
+                </div>
+            </form>
+
+            <div class="popup-actions">
+                <button class="btn-popup-cancel" onclick="closeModal('manualBookModal')">Cancel</button>
+                <button type="button" class="btn-primary" onclick="confirmManualBooking()">Save Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rebookModal" class="popup-overlay" onclick="closeModal('rebookModal', event)">
+        <div class="popup-box">
+            <h3 class="popup-title">Rebook Client</h3>
+            <p id="rebookClientInfo" class="popup-message" style="margin-bottom:20px; font-weight:bold;"></p>
+            <div style="text-align:left; margin-bottom:15px;">
+                <label style="font-size:12px; font-weight:bold;">New Date</label>
+                <input type="date" id="rebookDate" class="styled-input" onchange="updateRebookTimes()">
+            </div>
+            <div style="text-align:left; margin-bottom:25px;">
+                <label style="font-size:12px; font-weight:bold;">New Time</label>
+                <select id="rebookTime" class="styled-input">
+                    <option value="" disabled selected>Select Date First</option>
+                </select>
+            </div>
+            <div class="popup-actions">
+                <button class="btn-popup-cancel" onclick="closeModal('rebookModal')">Cancel</button>
+                <button class="btn-primary" onclick="confirmRebook()">Confirm Move</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlertModal" class="popup-overlay" onclick="closeModal('customAlertModal', event)" style="z-index: 9999;">
+        <div class="popup-box" style="width: 350px; text-align: center; box-shadow: 0 15px 50px rgba(0,0,0,0.4);">
+            <h3 class="popup-title" style="color: #c62828;"><i class="fas fa-exclamation-circle"></i> Notice</h3>
+            <p id="alertMessage" class="popup-message" style="margin: 20px 0; font-size: 14px; color: var(--deep-navy);"></p>
+            <div class="popup-actions" style="justify-content: center; margin-top: 20px;">
+                <button class="btn-primary" style="width: 100%;" onclick="closeModal('customAlertModal')">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/admin_core.js"></script>
+    <script src="../js/admin_calendar.js"></script>
+</body>
+</html>

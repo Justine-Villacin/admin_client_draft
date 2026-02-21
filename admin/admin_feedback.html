@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback - Bléum Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="stylesheet" href="../css/admin_global.css">
+    <link rel="stylesheet" href="../css/admin_feedback.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">Bléum Admin</div>
+        <ul class="nav-links">
+            <li><a href="admin_dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="admin_appointments.html"><i class="fas fa-clipboard-list"></i> Appointments</a></li>
+            <li><a href="admin_calendar.html" class="active"><i class="fas fa-calendar-check"></i> Calendar</a></li>
+            <li><a href="admin_receipt.html"><i class="fas fa-receipt"></i> Receipts</a></li>
+            <li><a href="admin_gallery.html"><i class="fas fa-images"></i> Gallery</a></li> 
+            <li><a href="admin_services.html"><i class="fas fa-wand-magic-sparkles"></i> Services</a></li>
+            <li><a href="admin_messages.html"><i class="fas fa-envelope"></i> Messages</a></li>
+            <li><a href="admin_customers.html"><i class="fas fa-users"></i> Customers</a></li>
+            <li><a href="admin_feedback.html" class="active"><i class="fas fa-star"></i> Feedback</a></li>
+        </ul>
+        <div style="margin-top:auto;"><button class="logout-btn" onclick="logoutRequest()">Logout</button></div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Client Feedback</h1>
+            <p id="headerDate"></p>
+        </header>
+
+        <div id="adminRatingSummary" style="display:none;">
+            <h3 class="summary-title">RATING OVERVIEW</h3>
+            <div class="summary-content">
+                <div class="summary-average">
+                    <div id="adminAvgNum" class="avg-number">0.0</div>
+                    <div id="adminAvgStars" class="avg-stars"></div>
+                    <div id="adminTotalReviews" class="total-reviews">0 reviews</div>
+                </div>
+                <div id="adminRatingBars" class="summary-bars"></div>
+            </div>
+        </div>
+
+        <div class="reviews-section">
+            <h2 class="reviews-title">RECENT REVIEWS</h2>
+            <div id="reviewsContainer" class="reviews-list"></div>
+            
+            <div id="adminToggleContainer" class="toggle-container" style="display: none;">
+                <div class="toggle-arrow" onclick="toggleAdminReviews()">
+                    <i class="fas fa-chevron-down" id="adminToggleIcon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="imgModal" class="modal-overlay" onclick="this.style.display='none'">
+        <div class="modal-img-wrapper" onclick="event.stopPropagation()">
+            <img id="largeImgDisplay" src="" alt="Feedback Image">
+        </div>
+    </div>
+
+    <script src="../js/admin_core.js"></script>
+    <script src="../js/admin_feedback.js"></script>
+</body>
+</html>

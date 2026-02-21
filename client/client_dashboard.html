@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Bléum Nails</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="stylesheet" href="../css/client.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .trans-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        .trans-table th { text-align: left; color: #666; font-size: 11px; text-transform: uppercase; padding: 10px; border-bottom: 2px solid #eee; }
+        .trans-table td { padding: 12px 10px; border-bottom: 1px solid #f5f5f5; color: var(--deep-navy); }
+        .trans-id { font-family: monospace; background: #e3f2fd; color: #1565c0; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+        .status-paid { color: #2e7d32; font-weight: bold; background: #e8f5e9; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Bléum Nails</div>
+        <div class="menu">
+            <button class="menu-item active" onclick="app.switchView('dashboard')">Dashboard</button>
+            <button class="menu-item" onclick="app.switchView('receipts')">Transactions</button> 
+            <button class="menu-item" onclick="app.switchView('gallery')">Gallery</button>
+            <button class="menu-item" onclick="app.switchView('feedback')">Feedback</button>
+            <button class="menu-item" onclick="app.switchView('account')">Account</button>
+            
+            <div class="user-profile">
+                <div class="user-avatar" id="navAvatar">U</div>
+                <button class="btn-logout" onclick="app.logoutRequest()">Log Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="dashboardSection" class="view-section active-view">
+        <div class="dashboard-header">
+            <div>
+                <h1>Hello, <span id="dashName">Client</span>.</h1>
+                <p class="sub-text">Select a date below to book your next session.</p>
+            </div>
+            
+            <div class="appt-widget">
+                <small class="widget-label">Upcoming Appointment</small>
+                <div class="widget-content">
+                    <span id="nextApptDisplay">No Bookings</span>
+                    <button id="cancelApptBtn" class="btn-cancel" onclick="app.cancelBookingRequest()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="calendar-container glass-panel">
+            <div class="calendar-header">
+                <h2 id="currentMonthYear">Month Year</h2>
+                <div class="cal-nav-wrapper">
+                    <button class="cal-nav-btn" onclick="app.changeMonth(-1)">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="cal-nav-btn" onclick="app.changeMonth(1)">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="calendar-grid" id="calendarGrid"></div>
+            
+            <div class="calendar-legend">
+                <div class="legend-item"><div class="legend-dot today"></div> Today</div>
+                <div class="legend-item"><div class="legend-dot my-appt"></div> My Appt</div>
+                <div class="legend-item"><div class="legend-dot full"></div> Fully Booked</div>
+                <div class="legend-item"><div class="legend-dot avail"></div> Available</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="receiptsSection" class="view-section">
+        <div class="section-title-wrapper">
+            <h1>Transaction History</h1>
+            <p class="sub-text">A record of your payments and appointments.</p>
+        </div>
+        <div class="glass-panel" style="padding: 20px;">
+            <table class="trans-table">
+                <thead>
+                    <tr>
+                        <th>Receipt ID</th>
+                        <th>Date</th>
+                        <th>Service</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="receiptsTableBody"></tbody>
+            </table>
+            <div id="noReceiptsMsg" style="text-align:center; padding:30px; color:#999; display:none;">
+                No transactions found.
+            </div>
+        </div>
+    </section>
+
+    <section id="gallerySection" class="view-section">
+        <div class="section-title-wrapper">
+            <h1>My Inspiration Gallery</h1>
+            <p class="sub-text">A collection of images you uploaded for your appointments.</p>
+        </div>
+        <div class="gallery-grid" id="galleryContainer"></div>
+    </section>
+
+    <section id="feedbackSection" class="view-section">
+        <div class="section-title-wrapper">
+            <h1>Client Reviews</h1>
+            <p class="sub-text">Share your experience with us.</p>
+        </div>
+        <div class="glass-panel feedback-panel">
+            <div class="review-form">
+                <h3 style="margin-bottom: 20px; font-weight: bold; color: var(--deep-navy);">Leave a Review</h3>
+                <div class="stars-input" id="starRating">
+                    <i class="fa-solid fa-star" data-val="1"></i>
+                    <i class="fa-solid fa-star" data-val="2"></i>
+                    <i class="fa-solid fa-star" data-val="3"></i>
+                    <i class="fa-solid fa-star" data-val="4"></i>
+                    <i class="fa-solid fa-star" data-val="5"></i>
+                </div>
+                <div class="input-group">
+                    <textarea id="reviewText" class="input-field" rows="3" placeholder="Tell us about your experience..."></textarea>
+                </div>
+                <div class="file-upload">
+                    <label><i class="fa-solid fa-camera"></i> Upload Finished Nails Photo</label>
+                    <input type="file" id="reviewImage" accept="image/*">
+                </div>
+                <button class="btn-popup btn-confirm" style="width: 100%; max-width: 300px; margin-top: 15px;" onclick="app.submitReview()">Post Review</button>
+            </div>
+            <div class="review-list-wrapper">
+                <h3 style="margin-bottom: 20px; font-weight: bold; color: var(--deep-navy); text-align: center; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Recent Feedback</h3>
+                <div class="review-list" id="reviewsList"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="accountSection" class="view-section">
+        <div class="section-title-wrapper">
+            <h1>Account Details</h1>
+        </div>
+        <div class="profile-layout">
+            <div class="glass-panel profile-card">
+                <div class="user-avatar" id="profileAvatar">U</div>
+                <h2 id="profileName">User Name</h2>
+                <p id="profileEmail">email@example.com</p>
+                <div style="margin-top: 40px; text-align: left; width: 80%; margin-left: auto; margin-right: auto;">
+                    <small style="font-weight: bold; color: var(--deep-navy); letter-spacing: 1px;">PROFILE COMPLETION</small>
+                    <div style="background: #eee; height: 6px; border-radius: 10px; overflow: hidden; margin-top: 8px;">
+                        <div id="completionBar"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-panel profile-details-form">
+                <div class="detail-row">
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" id="editName" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="editPhone" class="input-field" placeholder="Required for Booking">
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="input-group">
+                        <label>Age</label>
+                        <input type="number" id="editAge" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Sex</label>
+                        <select id="editSex" class="input-field">
+                            <option value="">Select</option>
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group" style="margin-bottom: 30px;">
+                    <label>Allergies / Medical Conditions</label>
+                    <textarea id="editAllergies" class="input-field" rows="3" placeholder="Any allergies or conditions regarding your nails or skin?"></textarea>
+                </div>
+                <button class="btn-popup btn-confirm" style="width:100%" onclick="app.saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="alertPopup" class="popup-overlay">
+        <div class="popup-box">
+            <h3 id="alertTitle" class="popup-title">Notification</h3>
+            <p id="alertMessage" class="popup-msg">Message</p>
+            <div class="popup-actions">
+                <button class="btn-popup btn-confirm" onclick="app.closeAlert()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmPopup" class="popup-overlay">
+        <div class="popup-box">
+            <h3 id="confirmTitle" class="popup-title">Confirm</h3>
+            <p id="confirmMessage" class="popup-msg">Sure?</p>
+            <div class="popup-actions">
+                <button class="btn-popup btn-cancel-popup" onclick="app.closeConfirm()">Cancel</button>
+                <button class="btn-popup btn-confirm" id="confirmOkBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bookingModal" class="popup-overlay">
+        <div class="popup-box" style="max-width: 500px;">
+            <h2 class="popup-title">Book Appointment</h2>
+            <p id="selectedDateDisplay" style="color: var(--accent-blue); font-weight: bold; margin-bottom: 20px; font-style: italic;"></p>
+            <div class="input-group" style="text-align: left;">
+                <label>Select Time Slot</label>
+                <div class="time-grid">
+                    <button class="time-btn" id="slot-08:00 AM" onclick="app.selectTime(this, '08:00 AM')">08:00 AM</button>
+                    <button class="time-btn" id="slot-12:00 NN" onclick="app.selectTime(this, '12:00 NN')">12:00 NN</button>
+                    <button class="time-btn" id="slot-04:00 PM" onclick="app.selectTime(this, '04:00 PM')">04:00 PM</button>
+                </div>
+            </div>
+            
+            <div class="input-group" style="text-align: left; margin-top: 20px;">
+                <label>Service Type</label>
+                <select id="serviceType" class="input-field">
+                    <option value="" disabled selected>Select Service...</option>
+                </select>
+            </div>
+
+            <div class="file-upload" id="uploadArea">
+                <label>Inspiration Photo (Optional)</label>
+                <input type="file" id="designImage" accept="image/*">
+            </div>
+            <div id="imagePreviewContainer" style="display: none; padding: 15px; background: rgba(249, 250, 255, 0.8); border: 1px solid rgba(10, 12, 107, 0.1); border-radius: 12px; margin-top: 15px; text-align: center;">
+                <p style="font-size: 11px; font-weight: bold; color: var(--deep-navy); margin-bottom: 10px; text-transform: uppercase;">Attached Inspiration</p>
+                <img id="imagePreviewDisplay" src="" style="max-width: 120px; border-radius: 8px; border: 2px solid var(--accent-blue); margin-bottom: 10px;">
+                <button class="btn-popup btn-cancel-popup" style="padding: 5px 15px; display: block; margin: 0 auto;" onclick="app.removeAttachedImage()">Remove</button>
+            </div>
+
+            <div class="popup-actions" style="margin-top: 30px;">
+                <button class="btn-popup btn-cancel-popup" onclick="app.closeModals()">Cancel</button>
+                <button class="btn-popup btn-confirm" onclick="app.openPaymentModal()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="popup-overlay">
+        <div class="popup-box" style="max-width: 450px;">
+            <h2 class="popup-title">Booking Fee</h2>
+            <p class="popup-msg">A <strong>non-refundable</strong> fee of ₱150.00 is required.</p>
+            
+            <div class="input-group">
+                <label>Payment Method</label>
+                <div class="payment-option selected">
+                    <span style="font-weight: bold;">GCash</span>
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+            </div>
+
+            <div id="gcashAction" class="qr-container" style="display: block; margin-top: 20px;">
+                <p style="font-size: 13px; color: #555; margin-bottom: 10px;">Click below to open GCash App/Site</p>
+                <button class="btn-popup" style="background: #007dfe; color: white; width: 100%; border: none;" onclick="app.redirectToGCash()">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Pay via GCash
+                </button>
+                <p style="font-size: 11px; color: #999; margin-top: 10px;">(After paying, return here and click "I Have Paid")</p>
+            </div>
+
+            <div class="popup-actions" style="margin-top: 30px;">
+                <button class="btn-popup btn-cancel-popup" onclick="app.closeModals()">Cancel</button>
+                <button class="btn-popup btn-confirm" onclick="app.confirmBooking()">I Have Paid</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="receiptModal" class="popup-overlay">
+        <div class="popup-box" style="max-width: 400px;">
+            <h2 class="popup-title">Payment Successful</h2>
+            <i class="fa-solid fa-circle-check" style="font-size: 50px; color: var(--success-green); margin: 20px 0;"></i>
+            
+            <div class="receipt-container">
+                <div style="text-align: center; margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+                    <strong>BLÉUM NAILS</strong><br>Official Receipt
+                </div>
+                <div class="receipt-row"><span>Date:</span> <span id="recDate"></span></div>
+                <div class="receipt-row"><span>ID:</span> <span id="recId"></span></div>
+                <div class="receipt-row"><span>Client:</span> <span id="recName"></span></div> 
+                <div class="receipt-row"><span>Service:</span> <span id="recService"></span></div>
+                <div class="receipt-row receipt-total"><span>TOTAL:</span> <span>₱150.00</span></div>
+            </div>
+            
+            <div class="popup-actions">
+                <button class="btn-popup btn-confirm" onclick="app.closeReceipt()">Download & Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/client.js"></script>
+
+</body>
+</html>

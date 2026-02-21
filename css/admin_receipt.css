@@ -1,0 +1,177 @@
+/* =========================================
+   RECEIPT SPECIFIC STYLES
+   ========================================= */
+
+/* --- REVENUE CARD --- */
+.revenue-card {
+    background: linear-gradient(135deg, var(--deep-navy) 0%, #1a1d85 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 10px 20px rgba(10, 12, 107, 0.15);
+}
+
+.rev-info h3 { 
+    margin: 0; 
+    font-size: 14px; 
+    opacity: 0.8; 
+    font-weight: normal; 
+}
+
+.rev-info .amount { 
+    font-size: 32px; 
+    font-weight: 800; 
+    margin-top: 5px; 
+}
+
+.rev-icon { 
+    font-size: 40px; 
+    opacity: 0.2; 
+}
+
+/* --- CONTROLS --- */
+.controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.search-box {
+    position: relative;
+    width: 350px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 20px 12px 45px;
+    border-radius: 50px; 
+    border: 1px solid #ccc;
+    font-size: 13px;
+    outline: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    transition: 0.3s;
+}
+
+.search-box input:focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 4px 15px rgba(108, 153, 232, 0.15);
+}
+
+.search-box i {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.filter-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-refresh {
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: none;
+    background: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    cursor: pointer;
+    color: var(--deep-navy);
+    transition: 0.3s;
+    font-weight: bold;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-refresh:hover { 
+    color: var(--accent-blue); 
+}
+
+/* --- TABLE STYLES --- */
+.white-panel {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+}
+
+.records-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.records-table th {
+    text-align: left;
+    padding: 15px 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #888;
+    border-bottom: 2px solid #f0f0f0;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.records-table td {
+    padding: 18px 10px;
+    border-bottom: 1px solid #f8f8f8;
+    vertical-align: middle;
+    color: #444;
+    font-size: 13px;
+}
+
+/* --- TABLE SPECIFICS (Receipts) --- */
+.receipt-id { 
+    font-family: monospace; 
+    font-weight: bold; 
+    color: var(--accent-blue); 
+    background: #e3f2fd; 
+    padding: 4px 8px; 
+    border-radius: 4px; 
+}
+
+.pay-method { 
+    display: flex; 
+    align-items: center; 
+    gap: 5px; 
+    font-size: 12px; 
+    font-weight: bold; 
+    color: #0055ff; 
+}
+
+/* --- STATUS BADGES --- */
+.status-badge {
+    font-size: 10px;
+    font-weight: bold;
+    padding: 5px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+.st-completed { 
+    background: #e8f5e9; 
+    color: #2e7d32; 
+    border: 1px solid #c8e6c9; 
+}
+
+/* --- EMPTY STATE --- */
+.empty-state {
+    text-align: center;
+    padding: 50px;
+    color: #ccc;
+    display: none;
+}
+
+.empty-state i { 
+    font-size: 40px; 
+    margin-bottom: 15px; 
+}

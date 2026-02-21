@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Bléum Nails</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
 
-    <a href="home/home_dashboard.html" class="btn-home">
+    <a href="../home_dashboard.html" class="btn-home">
         <i class="fa-solid fa-house"></i> Home
     </a>
 
@@ -38,12 +39,24 @@
                         </div>
                     </div>
 
-                    <div class="remember-me-container">
+                    <div class="captcha-wrapper">
+                        <div class="captcha-display" title="Type the characters shown in the image">
+                            <canvas id="captchaCanvas" width="130" height="40"></canvas>
+                            <i class="fas fa-sync-alt" id="refreshCaptcha" title="Refresh Image"></i>
+                        </div>
+                        <div class="input-group" style="margin-bottom: 0; flex: 1;">
+                            <input type="text" id="captchaInput" placeholder=" " required autocomplete="off">
+                            <label for="captchaInput">Enter Text</label>
+                        </div>
+                    </div>
+
+                    <div class="options-container">
                         <label class="custom-checkbox">
                             <input type="checkbox" id="rememberMe">
                             <span class="checkmark"></span>
-                            Remember password
+                            Remember me
                         </label>
+                        <a href="#" id="forgotPasswordLink" class="forgot-link">Forgot Password?</a>
                     </div>
 
                     <button type="submit" class="btn-primary">Login</button>
@@ -76,7 +89,7 @@
     <div id="customPromptModal" class="modal-overlay">
         <div class="modal-box">
             <h3 id="promptTitle">Enter Info</h3>
-            <input type="email" id="promptInput" placeholder="Enter your email">
+            <input type="text" id="promptInput" placeholder="Enter details here">
             <div class="modal-actions">
                 <button id="promptCancelBtn" class="btn-modal btn-cancel">Cancel</button>
                 <button id="promptConfirmBtn" class="btn-modal btn-confirm">Confirm</button>
@@ -84,6 +97,6 @@
         </div>
     </div>
 
-    <script src="js/login.js"></script>
+    <script src="../js/login.js"></script>
 </body>
 </html>

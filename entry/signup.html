@@ -4,16 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Up - Bléum Nails</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
 
-    <a href="home/home_dashboard.html" class="btn-home">
+    <a href="../home_dashboard.html" class="btn-home">
         <i class="fa-solid fa-house"></i> Home
     </a>
 
-    <div class="container">
+    <div class="container signup-mode">
         
         <div class="left-panel">
             <div class="logo">Bléum Nails</div>
@@ -25,6 +26,11 @@
                 <small>Join our exclusive customer list.</small>
 
                 <form id="signupForm">
+                    <div class="input-group">
+                        <input type="text" id="fullName" placeholder=" " required>
+                        <label for="fullName">Full Name</label>
+                    </div>
+
                     <div class="input-group">
                         <input type="email" id="email" placeholder=" " required>
                         <label for="email">Email</label>
@@ -66,17 +72,17 @@
     </div>
 
     <div id="customAlertModal" class="modal-overlay">
-    <div class="modal-box">
-        <h3 id="alertTitle">Notification</h3>
-        <p id="alertMessage">Message goes here</p>
-        <button id="alertOkBtn" class="btn-modal btn-confirm">OK</button>
-    </div>
+        <div class="modal-box">
+            <h3 id="alertTitle">Notification</h3>
+            <p id="alertMessage">Message goes here</p>
+            <button id="alertOkBtn" class="btn-modal btn-confirm">OK</button>
+        </div>
     </div>
 
     <div id="customPromptModal" class="modal-overlay">
         <div class="modal-box">
             <h3 id="promptTitle">Enter Info</h3>
-            <input type="email" id="promptInput" placeholder="Enter your email">
+            <input type="text" id="promptInput" placeholder="Enter details here">
             <div class="modal-actions">
                 <button id="promptCancelBtn" class="btn-modal btn-cancel">Cancel</button>
                 <button id="promptConfirmBtn" class="btn-modal btn-confirm">Confirm</button>
@@ -84,6 +90,6 @@
         </div>
     </div>
 
-    <script src="js/signup.js"></script>
+    <script src="../js/signup.js"></script>
 </body>
 </html>

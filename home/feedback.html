@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Bléum Nails</title>
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/feedback.css">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Bléum Nails</div>
+        <div class="hamburger" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></div>
+        <div class="menu" id="navMenu">
+            <a href="../home_dashboard.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="services.html">Services</a>
+            <a href="gallery.html">Gallery</a>
+            <a href="blogs.html">Blogs</a>
+            <a href="faqs.html">FAQs</a>
+            <a href="feedback.html" style="color: var(--accent-blue);">Feedback</a>
+            <a href="contact.html">Contact</a>
+            <button class="btn-appointment" onclick="window.location.href='../entry/login.html'">Appointment</button>
+        </div>
+    </nav>
+
+    <div class="feedback-container">
+        
+        <div class="page-header">
+            <h1>Client Feedback</h1>
+            <p>See what our clients are saying about us.</p>
+        </div>
+
+        <div class="feedback-card" id="ratingSummaryCard">
+            <h3 class="summary-title">Rating Overview</h3>
+            <div class="summary-content">
+                <div class="summary-average">
+                    <div id="averageRatingNum" class="avg-number">0.0</div>
+                    <div id="averageRatingStars" class="avg-stars"></div>
+                    <div id="totalReviewsNum" class="total-reviews">0 reviews</div>
+                </div>
+                <div id="ratingBreakdown" class="summary-bars">
+                    </div>
+            </div>
+        </div>
+
+        <h2 class="reviews-title">Recent Reviews</h2>
+        
+        <div class="reviews-list" id="reviewsList">
+            </div>
+
+        <div id="toggleContainer" class="toggle-container" style="display: none;">
+            <div class="toggle-arrow" onclick="toggleReviews()">
+                <i class="fas fa-chevron-down" id="toggleIcon"></i>
+                <span id="toggleText" style="font-size: 12px; margin-top: 5px; display: block;">See All</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="imgModal" class="modal-overlay" onclick="this.style.display='none'">
+        <div class="modal-img-wrapper">
+            <img id="largeImgDisplay" src="" alt="Client Feedback Photo">
+        </div>
+    </div>
+
+    <script src="../js/feedback.js"></script>
+
+</body>
+</html>

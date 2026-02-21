@@ -1,12 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     const signupForm = document.getElementById('signupForm');
+    const nameInput = document.getElementById('fullName');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
     const confirmInput = document.getElementById('confirmPassword');
     
-    // --- HELPER FUNCTIONS FOR CUSTOM MODALS ---
-
+    // --- HELPER: CUSTOM ALERTS ---
     function showCustomAlert(message, title = "Notification", callback = null) {
         const modal = document.getElementById('customAlertModal');
         const msgElem = document.getElementById('alertMessage');
@@ -16,18 +16,30 @@ document.addEventListener('DOMContentLoaded', () => {
         msgElem.textContent = message;
         titleElem.textContent = title;
         modal.style.display = 'flex';
+        okBtn.focus(); 
 
-        // Clone button to remove old listeners
+        const handleOk = () => {
+            modal.style.display = 'none';
+            window.removeEventListener('keydown', enterKeyHandler); 
+            if (callback) callback();
+        };
+
+        const enterKeyHandler = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleOk();
+            }
+        };
+
         const newOkBtn = okBtn.cloneNode(true);
         okBtn.parentNode.replaceChild(newOkBtn, okBtn);
-
-        newOkBtn.addEventListener('click', () => {
-            modal.style.display = 'none';
-            if (callback) callback();
-        });
+        
+        newOkBtn.addEventListener('click', handleOk);
+        window.addEventListener('keydown', enterKeyHandler);
     }
 
-    function showCustomPrompt(title, defaultValue = "") {
+    // --- HELPER: CUSTOM PROMPT ---
+    function showCustomPrompt(title, defaultValue = "", inputType = "text") {
         return new Promise((resolve) => {
             const modal = document.getElementById('customPromptModal');
             const titleElem = document.getElementById('promptTitle');
@@ -37,12 +49,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             titleElem.textContent = title;
             inputElem.value = defaultValue;
+            inputElem.type = inputType; // Support 'number' for codes
+
             modal.style.display = 'flex';
             inputElem.focus();
 
             const handleConfirm = () => {
+                if (inputElem.value.trim() === "") return; 
                 cleanup();
-                resolve(inputElem.value);
+                resolve(inputElem.value.trim());
             };
 
             const handleCancel = () => {
@@ -50,14 +65,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 resolve(null);
             };
 
+            const enterKeyHandler = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); 
+                    handleConfirm();
+                }
+                if (e.key === 'Escape') handleCancel();
+            };
+
             function cleanup() {
                 modal.style.display = 'none';
+                inputElem.type = 'text'; // reset
                 confirmBtn.removeEventListener('click', handleConfirm);
                 cancelBtn.removeEventListener('click', handleCancel);
+                window.removeEventListener('keydown', enterKeyHandler);
             }
 
             confirmBtn.addEventListener('click', handleConfirm);
             cancelBtn.addEventListener('click', handleCancel);
+            window.addEventListener('keydown', enterKeyHandler);
         });
     }
 
@@ -67,14 +93,14 @@ document.addEventListener('DOMContentLoaded', () => {
     socialBtns.forEach(btn => {
         btn.addEventListener('click', async function() {
             let provider = "Unknown";
-            if (this.querySelector('.fa-google')) provider = "Google";
-            if (this.querySelector('.fa-facebook-f')) provider = "Facebook";
-            if (this.querySelector('.fa-apple')) provider = "Apple";
+            if (this.classList.contains('google')) provider = "Google";
+            if (this.classList.contains('facebook')) provider = "Facebook";
+            if (this.classList.contains('apple')) provider = "Apple";
 
-            // Use Custom Prompt (await ensures we wait for input)
             const mockEmail = await showCustomPrompt(
                 `Enter your ${provider} email to sign up:`, 
-                `user@${provider.toLowerCase()}.com`
+                `user@${provider.toLowerCase()}.com`,
+                "email"
             );
             
             if (mockEmail) {
@@ -89,19 +115,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (userExists) {
             showCustomAlert(
-                `Welcome back! You already have an account with ${userExists.provider}. Logging you in...`, 
+                `An account with ${email} already exists via ${userExists.provider}. Please log in.`, 
                 "Account Exists",
-                () => {
-                    sessionStorage.setItem("userRole", "client");
-                    window.location.href = "client_dashboard.html";
-                }
+                () => { window.location.href = "login.html"; }
             );
         } else {
             const newUser = {
+                fullName: "Social User",
                 email: email,
-                password: null,
+                password: null, 
                 provider: provider,
-                role: 'client',
+                role: 'client', 
                 dateJoined: new Date().toISOString()
             };
             
@@ -109,31 +133,34 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('registeredUsers', JSON.stringify(users));
             
             showCustomAlert(
-                `Successfully connected with ${provider}! Account created.`, 
+                `Successfully connected with ${provider}! Please log in to continue.`, 
                 "Success",
-                () => {
-                    sessionStorage.setItem("userRole", "client");
-                    window.location.href = "client_dashboard.html";
-                }
+                () => { window.location.href = "login.html"; }
             );
         }
     }
 
-    // --- 2. STANDARD EMAIL SIGNUP ---
+    // --- 2. SECURE EMAIL SIGNUP LOGIC ---
     if (signupForm) {
-        signupForm.addEventListener('submit', function (e) {
+        signupForm.addEventListener('submit', async function (e) {
             e.preventDefault();
 
-            const emailValue = emailInput.value.trim();
+            const nameValue = nameInput.value.trim();
+            const emailValue = emailInput.value.trim().toLowerCase();
             const passwordValue = passwordInput.value.trim();
             const confirmValue = confirmInput.value.trim();
 
+            // Basic Validation
             if (passwordValue !== confirmValue) {
                 showCustomAlert("Passwords do not match!", "Validation Error");
                 return;
             }
+            if (passwordValue.length < 6) {
+                showCustomAlert("Password must be at least 6 characters long.", "Weak Password");
+                return;
+            }
 
-            // Check if user exists
+            // Check Existence
             const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
             if (users.some(user => user.email === emailValue)) {
                 showCustomAlert(
@@ -144,8 +171,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Save new user
+            // --- SECURITY STEP: VERIFY EMAIL ---
+            const code = Math.floor(100000 + Math.random() * 900000); // 6 digits
+                
+            await new Promise(resolve => {
+                showCustomAlert(
+                    `We need to verify your email.\nSending code to ${emailValue}...\n\n[SIMULATION CODE: ${code}]`, 
+                    "Verify Email", 
+                    resolve
+                );
+            });
+
+            const inputCode = await showCustomPrompt("Enter the verification code:", "", "number");
+
+            if (inputCode !== String(code)) {
+                showCustomAlert("Incorrect code. Registration cancelled.", "Verification Failed");
+                return;
+            }
+
+            // Create User if code matches
             users.push({
+                fullName: nameValue,
                 email: emailValue,
                 password: passwordValue,
                 provider: 'Local',
@@ -156,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('registeredUsers', JSON.stringify(users));
             
             showCustomAlert(
-                "Account created successfully!", 
+                "Account verified and created successfully!", 
                 "Success", 
                 () => window.location.href = "login.html"
             );
@@ -164,7 +210,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- 3. EYE ICON TOGGLE ---
-    
     function toggleVisibility(inputId, iconId) {
         const input = document.getElementById(inputId);
         const icon = document.getElementById(iconId);
@@ -181,5 +226,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
     toggleVisibility('password', 'togglePassword');
     toggleVisibility('confirmPassword', 'toggleConfirmPassword');
-
 });
