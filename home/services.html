@@ -6,17 +6,9 @@
     <title>Services - Bléum Nails</title>
     <link rel="icon" type="image/png" href="../images/logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/services.css">
-    <style>
-        /* Specific Fix for Price Tag inside generated cards */
-        .service-price {
-            font-size: 18px;
-            color: #6c99e8; /* Accent Blue */
-            font-weight: bold;
-            margin: 10px 0;
-            font-family: sans-serif;
-        }
-    </style>
+    <link rel="stylesheet" href="../home_styles/services.css">
+    <link rel="stylesheet" href="../home_styles/home_global.css">
+    <link rel="stylesheet" href="../theme/theme.css">
 </head>
 <body>
 
@@ -24,7 +16,7 @@
         <div class="logo">Bléum Nails</div>
         <div class="hamburger" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></div>
         <div class="menu" id="navMenu">
-            <a href="../home_dashboard.html">Home</a>
+            <a href="../index.html">Home</a>
             <a href="about.html">About</a>
             <a href="services.html" style="color: var(--accent-blue);">Services</a>
             <a href="gallery.html">Gallery</a>
@@ -32,7 +24,9 @@
             <a href="faqs.html">FAQs</a>
             <a href="feedback.html">Feedback</a>
             <a href="contact.html">Contact</a>
-            <button class="btn-appointment" onclick="window.location.href='../entry/login.html'">Appointment</button>
+            <button class="btn-appointment" onclick="window.location.href='../auth/login.html'">Appointment</button>
+            <button class="theme-toggle-btn" aria-label="Toggle Dark Mode" style="background:none; border:none; color:inherit; font-size:18px; cursor:pointer; margin-right:2px;">
+            <i class="fa-solid fa-moon"></i> </button>
         </div>
     </nav>
 
@@ -55,7 +49,7 @@
 
     </div>
 
-    <script src="../js/services.js"></script>
-
+    <script src="../home_script/services.js"></script>
+    <script src="../theme/theme.js"></script>
 </body>
 </html>

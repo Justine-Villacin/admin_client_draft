@@ -5,17 +5,9 @@
     <title>Dashboard - Bléum Admin</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="../css/admin_global.css">
-    <link rel="stylesheet" href="../css/admin_dashboard.css">
-    <style>
-        /* Adjust Grid for 5 items if necessary, or just let them wrap */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-    </style>
+    <link rel="stylesheet" href="../admin_styles/admin_global.css">
+    <link rel="stylesheet" href="../admin_styles/admin_dashboard.css">
+
 </head>
 <body>
     <div class="sidebar">
@@ -54,14 +46,6 @@
                 <div class="card-info">
                     <h3>Monthly Clients</h3>
                     <div class="number" id="monthlyClients">0</div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-icon"><i class="fas fa-wallet"></i></div>
-                <div class="card-info">
-                    <h3>Total Revenue</h3>
-                    <div class="number" id="totalRevenueDash">₱0</div>
                 </div>
             </div>
 
@@ -134,7 +118,7 @@
         </div>
     </div>
 
-    <script src="../js/admin_core.js"></script>
-    <script src="../js/admin_dashboard.js"></script>
+    <script src="../admin_script/admin_core.js"></script>
+    <script src="../admin_script/admin_dashboard.js"></script>
 </body>
 </html>

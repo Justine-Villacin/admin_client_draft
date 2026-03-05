@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - Bléum Nails</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../client_styles/client_gallery.css">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Bléum Nails</div>
+        <div class="menu">
+            <button class="menu-item" onclick="window.location.href='client_dashboard.html'">Dashboard</button>
+            <button class="menu-item" onclick="window.location.href='client_booking.html'">History</button>
+            <button class="menu-item active" onclick="window.location.href='client_gallery.html'">Gallery</button>
+            <button class="menu-item" onclick="window.location.href='client_feedback.html'">Feedback</button>
+            <button class="menu-item" onclick="window.location.href='client_account.html'">Account</button>
+            
+            <div class="user-profile">
+                <div class="user-avatar" id="navAvatar">U</div>
+                <button class="btn-logout" onclick="app.logoutRequest()">Log Out</button>
+            </div>
+        </div>
+    </nav>
+
+<main id="gallerySection" class="view-section">
+    <header class="section-title-wrapper">
+        <h1>My Inspiration Gallery</h1>
+        <p class="sub-text">A collection of images you uploaded for your appointments.</p>
+    </header>
+    <div class="gallery-grid" id="galleryContainer"></div>
+</main>
+
+<div id="imageModal" class="popup-overlay" onclick="app.closeImageModal()">
+    <div class="image-modal-wrapper" onclick="event.stopPropagation()">
+        <img id="expandedImage" src="" alt="Expanded View">
+        <a id="downloadBtn" href="#" download="bleum-inspiration.png" class="download-btn">
+            <i class="fa-solid fa-download"></i> Download
+        </a>
+    </div>
+</div>
+
+<div id="alertPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h3 id="alertTitle" class="popup-title">Notification</h3>
+        <p id="alertMessage" class="popup-msg">Message</p>
+        <div class="popup-actions">
+            <button class="btn-popup btn-confirm" onclick="app.closeAlert()">OK</button>
+        </div>
+    </div>
+</div>
+
+<div id="confirmPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h3 id="confirmTitle" class="popup-title">Confirm</h3>
+        <p id="confirmMessage" class="popup-msg">Sure?</p>
+        <div class="popup-actions">
+            <button class="btn-popup btn-cancel-popup" onclick="app.closeConfirm()">Cancel</button>
+            <button class="btn-popup btn-confirm" id="confirmOkBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="../client_script/client_gallery.js"></script>
+
+</body>
+</html>

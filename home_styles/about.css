@@ -1,0 +1,91 @@
+.about-container { max-width: 1200px; margin: 0 auto; padding: 0 5% 100px; }
+
+/* --- STORY SECTION --- */
+.story-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    align-items: center; margin-bottom: 100px;
+}
+
+.story-image {
+    position: relative; height: 500px; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(10, 12, 107, 0.15); border: 4px solid white;
+}
+body.dark-mode .story-image { border-color: rgba(255, 255, 255, 0.1) !important; }
+.story-image img { width: 100%; height: 100%; object-fit: cover; }
+
+/* FIX: Ensure Sanctuary box is transparent in Dark Mode */
+.story-content {
+    padding: 20px;
+    border-radius: 15px;
+}
+body.dark-mode .story-content {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: #fffff0 !important;
+}
+
+.story-content h2 {
+    font-size: 28px; margin-bottom: 25px; color: var(--deep-navy);
+    text-transform: uppercase; letter-spacing: 1px;
+    border-left: 4px solid var(--accent-blue); padding-left: 20px;
+}
+body.dark-mode .story-content h2 { color: #fffff0 !important; }
+
+.story-content p {
+    font-size: 16px; line-height: 1.8; color: var(--text-grey); margin-bottom: 20px;
+}
+body.dark-mode .story-content p { color: #ccc !important; }
+
+/* --- VALUES SECTION --- */
+.values-section { margin-bottom: 100px; }
+.values-title {
+    text-align: center; font-size: 24px; margin-bottom: 50px;
+    color: var(--deep-navy); text-transform: uppercase; letter-spacing: 2px;
+}
+body.dark-mode .values-title { color: #fffff0 !important; }
+
+.values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+
+.value-card {
+    background: #ffffff; padding: 40px 30px; border-radius: 20px;
+    text-align: center; box-shadow: 0 10px 30px rgba(10, 12, 107, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.6); transition: transform 0.3s;
+}
+body.dark-mode .value-card {
+    background-color: #0F112A !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.value-card:hover { transform: translateY(-10px); }
+
+.value-icon { font-size: 35px; color: var(--accent-blue); margin-bottom: 20px; }
+.value-card h3 { font-size: 18px; margin-bottom: 15px; color: var(--deep-navy); text-transform: uppercase; }
+body.dark-mode .value-card h3 { color: #fffff0 !important; }
+.value-card p { font-size: 13px; color: var(--text-grey); line-height: 1.6; }
+body.dark-mode .value-card p { color: #ccc !important; }
+
+/* --- MEET THE ARTIST --- */
+.artist-section {
+    background: rgba(255, 255, 255, 0.5); border-radius: 30px; padding: 60px;
+    text-align: center; border: 1px solid rgba(255, 255, 255, 0.8);
+}
+body.dark-mode .artist-section {
+    background-color: #0F112A !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.artist-avatar {
+    width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 20px;
+    overflow: hidden; border: 4px solid var(--accent-blue);
+}
+.artist-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.artist-name { font-size: 22px; color: var(--deep-navy); font-weight: bold; margin-bottom: 5px; }
+body.dark-mode .artist-name { color: #fffff0 !important; }
+.artist-role { font-size: 14px; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; display: block; }
+.artist-bio { max-width: 600px; margin: 0 auto; font-size: 16px; font-style: italic; color: var(--text-grey); line-height: 1.8; }
+body.dark-mode .artist-bio { color: #ccc !important; }
+
+@media (max-width: 900px) {
+    .story-grid { grid-template-columns: 1fr; }
+    .values-grid { grid-template-columns: 1fr; }
+}

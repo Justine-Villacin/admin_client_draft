@@ -1,0 +1,473 @@
+/* =========================================
+   1. CORE VARIABLES & RESET
+   ========================================= */
+:root {
+    /* --- Light Mode Brand Colors --- */
+    --bg-cream: #fffff0;
+    --deep-navy: #0a0c6b;
+    --accent-blue: #6c99e8;
+    --text-grey: #666;
+    --white: #ffffff;
+    --input-bg: transparent;
+    --input-border: #ccc;
+    
+    /* Gradients */
+    --bg-gradient: radial-gradient(circle at 0% 0%, rgba(108, 153, 232, 0.5) 0%, transparent 45%),
+                   radial-gradient(circle at 100% 100%, rgba(108, 153, 232, 0.5) 0%, transparent 45%);
+
+    --font-main: "Times New Roman", Times, serif;
+    --transition-speed: 0.4s;
+}
+
+/* Theme Transition Wrapper */
+body.theme-transition, body.theme-transition * {
+    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: var(--font-main);
+    margin: 0; padding: 0;
+    outline: none;
+}
+
+body {
+    background-color: var(--bg-cream);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--deep-navy);
+}
+
+/* =========================================
+   2. MAIN CONTAINER
+   ========================================= */
+.container {
+    width: 900px;
+    min-height: 600px;
+    background: var(--white);
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(10, 12, 107, 0.15), 
+                0 0 0 1px rgba(10, 12, 107, 0.02);
+    z-index: 10;
+    transition: all var(--transition-speed) ease;
+}
+
+/* --- Left Panel (Image) --- */
+.left-panel {
+    width: 45%;
+    background-image: url('https://edited.beautybay.com/wp-content/uploads/2025/07/simlynail-1198x1536.jpg'); 
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    min-height: 100%;
+}
+
+.left-panel::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 12, 107, 0.1);
+}
+
+.logo {
+    position: absolute; top: 30px; left: 30px;
+    font-size: 24px; letter-spacing: 2px;
+    color: #ffffff; z-index: 2;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
+/* --- Right Panel (Form) --- */
+.right-panel {
+    width: 55%;
+    display: flex; align-items: center; justify-content: center;
+    background-color: var(--white);
+    padding: 30px 0;
+}
+
+.form-content { width: 100%; max-width: 320px; text-align: center; }
+
+h2 {
+    color: var(--deep-navy);
+    font-size: 36px; font-weight: normal;
+    letter-spacing: 1px; margin-bottom: 5px; 
+}
+
+small {
+    display: block; color: var(--text-grey);
+    margin-bottom: 20px; font-style: italic; 
+}
+
+/* =========================================
+   3. FORM ELEMENTS
+   ========================================= */
+.input-group { position: relative; margin-bottom: 15px; text-align: left; }
+.password-wrapper { position: relative; }
+
+/* --- FIX: Hide Browser Default Password Eye (The Black Eye) --- */
+input::-ms-reveal,
+input::-ms-clear {
+    display: none;
+}
+
+/* INPUT STYLE */
+input:not([type="checkbox"]) {
+    width: 100%; padding: 12px 25px; 
+    border: 1px solid var(--input-border);
+    border-radius: 50px;
+    background: var(--input-bg);
+    font-size: 16px; color: var(--deep-navy);
+    transition: all 0.3s ease; z-index: 1;
+}
+
+input:not([type="checkbox"]):focus {
+    border-color: var(--deep-navy);
+    box-shadow: 0 4px 10px rgba(10, 12, 107, 0.1);
+}
+
+.input-group label, .password-wrapper label {
+    position: absolute; left: 25px; top: 50%;
+    transform: translateY(-50%);
+    background-color: var(--white); 
+    padding: 0 5px; color: #999;
+    font-size: 14px; pointer-events: none;
+    transition: 0.3s ease; z-index: 2;
+}
+
+input:focus ~ label, input:not(:placeholder-shown) ~ label {
+    top: 0; font-size: 12px;
+    color: var(--deep-navy); font-weight: bold;
+}
+
+.fa-eye, .fa-eye-slash {
+    position: absolute; right: 20px; top: 50%;
+    transform: translateY(-50%); cursor: pointer;
+    color: var(--text-grey); font-size: 14px; z-index: 3;
+}
+
+/* --- Options & Checkbox --- */
+.options-container {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 15px; 
+    padding: 0 10px;
+}
+
+.custom-checkbox {
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer; font-size: 13px;
+    color: var(--text-grey); user-select: none;
+}
+
+.custom-checkbox input { position: absolute; opacity: 0; height: 0; width: 0; }
+
+.checkmark {
+    height: 16px; width: 16px;
+    background-color: var(--white);
+    border: 1px solid var(--input-border);
+    border-radius: 4px; position: relative; transition: 0.3s;
+}
+
+.custom-checkbox:hover input ~ .checkmark { border-color: var(--deep-navy); }
+.custom-checkbox input:checked ~ .checkmark {
+    background-color: var(--deep-navy); border-color: var(--deep-navy);
+}
+
+.checkmark:after {
+    content: ""; position: absolute; display: none;
+    left: 5px; top: 1px; width: 4px; height: 9px;
+    border: solid white; border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.custom-checkbox input:checked ~ .checkmark:after { display: block; }
+
+.forgot-link {
+    font-size: 13px; color: var(--deep-navy);
+    text-decoration: none; font-weight: bold;
+    transition: color 0.3s;
+}
+.forgot-link:hover { color: var(--accent-blue); text-decoration: underline; }
+
+/* =========================================
+   4. AESTHETIC CAPTCHA
+   ========================================= */
+.captcha-wrapper {
+    display: flex; gap: 10px; align-items: stretch;
+    margin-bottom: 15px; 
+    opacity: 0; animation: contentFloat 0.2s ease-out forwards 0.55s;
+}
+
+.captcha-display {
+    background: #f4f6f9;
+    border: 1px solid #dae1e7;
+    border-radius: 50px;
+    padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 15px; width: 160px;
+    position: relative; overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+}
+
+.captcha-display::before {
+    content: ""; position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: repeating-linear-gradient(
+        45deg, transparent, transparent 5px,
+        rgba(10, 12, 107, 0.04) 5px, rgba(10, 12, 107, 0.04) 10px
+    );
+    z-index: 1; pointer-events: none;
+}
+
+#captchaCodeDisplay {
+    font-family: 'Courier New', monospace;
+    font-size: 20px; font-weight: bold;
+    color: var(--deep-navy); letter-spacing: 4px;
+    text-shadow: 1px 1px 0px rgba(255,255,255,0.8);
+    z-index: 2;
+}
+
+.captcha-display i {
+    cursor: pointer; color: var(--accent-blue);
+    font-size: 14px; z-index: 3;
+    transition: transform 0.4s ease;
+}
+.captcha-display i:hover {
+    color: var(--deep-navy); transform: rotate(180deg);
+}
+
+.captcha-wrapper .input-group { margin-bottom: 0; flex: 1; }
+
+/* =========================================
+   5. BUTTONS & SOCIAL
+   ========================================= */
+.btn-primary {
+    width: 100%; padding: 14px; margin-top: 5px;
+    background-color: var(--deep-navy); color: #ffffff;
+    font-family: var(--font-main); font-size: 14px;
+    font-weight: bold; text-transform: uppercase;
+    letter-spacing: 2px; border: none; border-radius: 50px;
+    cursor: pointer; transition: all 0.3s ease;
+    box-shadow: 0 10px 20px rgba(10, 12, 107, 0.2);
+}
+.btn-primary:hover {
+    background-color: #1a1d85; transform: translateY(-2px);
+    box-shadow: 0 15px 25px rgba(10, 12, 107, 0.3);
+}
+.btn-primary:disabled {
+    background-color: #ccc; cursor: not-allowed;
+    transform: none; box-shadow: none;
+}
+
+.footer {
+    margin-top: 15px; font-size: 14px; color: var(--text-grey);
+}
+.footer a { color: var(--deep-navy); text-decoration: none; font-weight: bold; }
+
+.social-login { margin-top: 15px; text-align: center; } 
+.social-login p {
+    font-size: 12px; color: #999; margin-bottom: 10px;
+    position: relative; display: flex; align-items: center; justify-content: center;
+}
+.social-login p::before, .social-login p::after {
+    content: ""; display: block; width: 30px; height: 1px;
+    background: #e0e0e0; margin: 0 10px;
+}
+
+.social-buttons { display: flex; justify-content: center; width: 100%; }
+
+.social-btn.google {
+    width: 100%; max-width: 250px; height: 40px; 
+    border-radius: 50px; border: 1px solid #ddd;
+    background: var(--white); color: #333;
+    font-size: 14px; font-weight: bold;
+    cursor: pointer; transition: 0.3s;
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.social-btn.google:hover {
+    border-color: #4285F4; color: #4285F4;
+    box-shadow: 0 4px 10px rgba(66, 133, 244, 0.15);
+}
+
+/* =========================================
+   6. TOP NAVIGATION BUTTONS
+   ========================================= */
+.top-nav {
+    position: fixed; top: 30px; right: 40px;
+    display: flex; gap: 15px; z-index: 1000;
+    align-items: center;
+}
+
+.btn-home, .theme-toggle-btn {
+    text-decoration: none; color: #0a0c6b;
+    background: #ffffff; padding: 12px;
+    border-radius: 50px; font-family: var(--font-main);
+    font-weight: bold; font-size: 13px;
+    text-transform: uppercase; letter-spacing: 1px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 5px 20px rgba(10, 12, 107, 0.15);
+    transition: all 0.3s ease; border: none; cursor: pointer;
+}
+
+.btn-home { padding: 12px 25px; gap: 10px; }
+.theme-toggle-btn { width: 42px; height: 42px; font-size: 16px; }
+
+.btn-home:hover, .theme-toggle-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(10, 12, 107, 0.25);
+    color: #6c99e8;
+}
+
+/* =========================================
+   7. MODALS
+   ========================================= */
+.modal-overlay {
+    display: none; position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(10, 12, 107, 0.6);
+    z-index: 2000; justify-content: center; align-items: center;
+    backdrop-filter: blur(5px);
+}
+.modal-box {
+    background: var(--white);
+    padding: 30px; border-radius: 20px;
+    width: 90%; max-width: 400px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    animation: fadeIn 0.3s ease-in-out;
+}
+.modal-box h3 { color: var(--deep-navy); margin-bottom: 10px; font-size: 24px; }
+.modal-box p { color: var(--text-grey); margin-bottom: 20px; }
+
+.btn-modal {
+    padding: 12px 30px; 
+    border: none; border-radius: 50px;
+    cursor: pointer; font-weight: bold; text-transform: uppercase;
+    margin: 10px; transition: 0.3s;
+}
+.btn-confirm { background: var(--deep-navy); color: #fff; }
+.btn-cancel { background: #eee; color: #555; }
+
+/* =========================================
+   8. DARK MODE OVERRIDES
+   ========================================= */
+body.dark-mode {
+    --bg-cream: #050624; 
+    --deep-navy: #fffff0; /* This turns default text white */
+    --text-grey: #a0a0a0;
+    --accent-blue: #8ab4f8;
+    --white: #0F112A; 
+    --input-bg: rgba(255,255,255,0.03);
+    --input-border: rgba(255,255,255,0.1);
+    --bg-gradient: radial-gradient(circle at 50% 0%, rgba(30, 34, 80, 0.3) 0%, transparent 60%);
+}
+
+body.dark-mode .container {
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+body.dark-mode .left-panel::after {
+    background: rgba(5, 6, 36, 0.4);
+}
+
+body.dark-mode .input-group label, 
+body.dark-mode .password-wrapper label {
+    background-color: var(--white); 
+}
+
+/* FIX: "Remember Me" Checkbox in Dark Mode */
+body.dark-mode .checkmark {
+    background-color: rgba(255, 255, 255, 0.1); /* Visible faint background */
+    border-color: rgba(255, 255, 255, 0.5); /* Stronger border */
+}
+body.dark-mode .custom-checkbox:hover input ~ .checkmark {
+    border-color: var(--accent-blue);
+}
+body.dark-mode .custom-checkbox input:checked ~ .checkmark {
+    background-color: var(--accent-blue);
+    border-color: var(--accent-blue);
+}
+body.dark-mode .custom-checkbox input:checked ~ .checkmark:after {
+    border-color: #050624; /* Dark tick mark */
+}
+
+/* FIX: "Forgot Password" Link Color in Dark Mode */
+body.dark-mode .forgot-link {
+    color: #8ab4f8 !important; /* Neon blue to stand out */
+}
+body.dark-mode .forgot-link:hover {
+    text-decoration: underline;
+    color: #fff !important;
+}
+
+body.dark-mode .captcha-display {
+    background: #1a1d3a;
+    border-color: rgba(255,255,255,0.1);
+}
+body.dark-mode .captcha-display::before {
+    background-image: repeating-linear-gradient(
+        45deg, transparent, transparent 5px,
+        rgba(255, 255, 255, 0.03) 5px, rgba(255, 255, 255, 0.03) 10px
+    );
+}
+
+body.dark-mode .social-btn.google {
+    background: #ffffff; color: #333; border: none;
+}
+body.dark-mode .social-btn.google:hover {
+    background: #e0e0e0;
+}
+
+body.dark-mode .btn-home, 
+body.dark-mode .theme-toggle-btn {
+    background: rgba(255,255,255,0.1);
+    color: #fffff0;
+}
+body.dark-mode .btn-home:hover, 
+body.dark-mode .theme-toggle-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+body.dark-mode .modal-overlay { background-color: rgba(0, 0, 0, 0.8); }
+body.dark-mode .btn-cancel { background: #333; color: #ccc; }
+
+/* FIX: Primary Button Visibility (Login/Signup/Forgot Password) */
+body.dark-mode .btn-primary,
+body.dark-mode .btn-confirm {
+    background-image: linear-gradient(90deg, #6c99e8 0%, #8ab4f8 100%) !important;
+    background-color: transparent !important;
+    color: #050624 !important; /* Dark text for contrast */
+    box-shadow: 0 0 15px rgba(108, 153, 232, 0.3) !important;
+    border: none !important;
+}
+
+body.dark-mode .btn-primary:hover,
+body.dark-mode .btn-confirm:hover {
+    background-image: linear-gradient(90deg, #ffffff 0%, #e0e0e0 100%) !important;
+    color: #050624 !important;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5) !important;
+}
+
+body.dark-mode .footer a { color: #8ab4f8; }
+
+/* Animations */
+@keyframes contentFloat {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.form-content > * { opacity: 0; animation: contentFloat 0.5s ease-out forwards; }
+.form-content h2 { animation-delay: 0.1s; }
+.form-content small { animation-delay: 0.2s; }
+.input-group:nth-child(1) { animation-delay: 0.3s; }
+.input-group:nth-child(2) { animation-delay: 0.4s; }
+.captcha-wrapper { animation-delay: 0.5s; }
+.options-container { animation-delay: 0.6s; }
+.btn-primary { animation-delay: 0.7s; }
+.footer { animation-delay: 0.8s; }
+.social-login { animation-delay: 0.9s; }

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Bléum Nails</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../client_styles/client_feedback.css">
+</head>
+<body>
+
+<nav>
+    <div class="logo">Bléum Nails</div>
+    <div class="menu">
+        <button class="menu-item" onclick="window.location.href='client_dashboard.html'">Dashboard</button>
+        <button class="menu-item" onclick="window.location.href='client_booking.html'">History</button>
+        <button class="menu-item" onclick="window.location.href='client_gallery.html'">Gallery</button>
+        <button class="menu-item active" onclick="window.location.href='client_feedback.html'">Feedback</button>
+        <button class="menu-item" onclick="window.location.href='client_account.html'">Account</button>
+        
+        <div class="user-profile">
+            <div class="user-avatar" id="navAvatar">U</div>
+            <button class="btn-logout" onclick="app.logoutRequest()">Log Out</button>
+        </div>
+    </div>
+</nav>
+
+<main id="feedbackSection" class="view-section">
+    <header class="section-title-wrapper">
+        <h1>Client Reviews</h1>
+        <p class="sub-text">Share your experience with us.</p>
+    </header>
+
+    <div class="feedback-panel">
+        
+        <div id="ineligibleMessage" style="display:none; text-align:center; padding: 30px; background: rgba(108, 153, 232, 0.1); border-radius: 15px; margin-bottom: 30px; border: 1px solid var(--accent-blue);">
+            <div style="width: 50px; height: 50px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; color: var(--accent-blue); font-size: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 style="color: var(--deep-navy); font-size: 16px; margin-bottom: 8px; font-weight: bold;">Review Locked</h3>
+            <p style="font-size: 13px; color: var(--text-grey); max-width: 400px; margin: 0 auto;">
+                You can only submit a review after your appointment has been marked as <strong>Completed</strong> by the admin.
+            </p>
+        </div>
+
+        <section class="review-form" id="reviewFormSection" style="display:none;">
+            <h3 style="margin-bottom: 25px; font-weight: bold; color: var(--deep-navy);">Leave a Review</h3>
+            
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label for="appointmentSelect">Select Completed Service *</label>
+                <div style="position: relative;">
+                    <select id="appointmentSelect" class="input-field" style="cursor:pointer; appearance: none; -webkit-appearance: none;">
+                        </select>
+                    <i class="fa-solid fa-chevron-down" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--accent-blue); pointer-events: none;"></i>
+                </div>
+            </div>
+
+            <div class="stars-input" id="starRating" role="radiogroup" aria-label="Star Rating">
+                <i class="fa-regular fa-star" data-val="1" role="radio" aria-label="1 star" tabindex="0"></i>
+                <i class="fa-regular fa-star" data-val="2" role="radio" aria-label="2 stars" tabindex="0"></i>
+                <i class="fa-regular fa-star" data-val="3" role="radio" aria-label="3 stars" tabindex="0"></i>
+                <i class="fa-regular fa-star" data-val="4" role="radio" aria-label="4 stars" tabindex="0"></i>
+                <i class="fa-regular fa-star" data-val="5" role="radio" aria-label="5 stars" tabindex="0"></i>
+            </div>
+
+            <div class="input-group">
+                <textarea id="reviewText" class="input-field" rows="3" placeholder="Tell us about your experience..."></textarea>
+            </div>
+
+            <div class="file-upload">
+                <label for="reviewImage"><i class="fa-solid fa-camera"></i> Upload Finished Nails Photo</label>
+                <input type="file" id="reviewImage" accept="image/*">
+            </div>
+
+            <button class="btn-popup btn-confirm" style="width: 100%; max-width: 300px; margin-top: 15px;" onclick="app.submitReview()">Post Review</button>
+        </section>
+
+        <section class="review-list-wrapper">
+            <h3 style="margin-bottom: 20px; font-weight: bold; color: var(--deep-navy); text-align: center; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Recent Feedback</h3>
+            <div class="review-list" id="reviewsList"></div>
+        </section>
+    </div>
+</main>
+
+<div id="alertPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h3 id="alertTitle" class="popup-title">Notification</h3>
+        <p id="alertMessage" class="popup-msg">Message</p>
+        <div class="popup-actions">
+            <button class="btn-popup btn-confirm" onclick="app.closeAlert()">OK</button>
+        </div>
+    </div>
+</div>
+
+<div id="confirmPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h3 id="confirmTitle" class="popup-title">Confirm</h3>
+        <p id="confirmMessage" class="popup-msg">Sure?</p>
+        <div class="popup-actions">
+            <button class="btn-popup btn-cancel-popup" onclick="app.closeConfirm()">Cancel</button>
+            <button class="btn-popup btn-confirm" id="confirmOkBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="../client_script/client_feedback.js"></script>
+
+</body>
+</html>

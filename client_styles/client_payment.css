@@ -1,0 +1,232 @@
+
+        :root {
+            --bg-cream: #fffff0;
+            --accent-blue: #6c99e8;
+            --deep-navy: #0a0c6b;
+            --text-white: #ffffff;
+            --text-grey: #666;
+            --success-green: #2e7d32;
+            --error-red: #d32f2f;
+            --font-main: "Times New Roman", Times, serif;
+            --shadow-soft: 0 10px 30px rgba(10, 12, 107, 0.05);
+        }
+
+        * { box-sizing: border-box; font-family: var(--font-main); margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--deep-navy);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(108, 153, 232, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(108, 153, 232, 0.3) 0%, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .payment-container {
+            max-width: 1100px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* LEFT SIDE: SUMMARY */
+        .receipt-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid white;
+        }
+
+        .receipt-header { text-align: center; margin-bottom: 20px; }
+        .receipt-header h1 { font-size: 24px; letter-spacing: 2px; text-transform: uppercase; }
+
+        .client-info-card {
+            background: rgba(10, 12, 107, 0.02);
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(10, 12, 107, 0.1);
+        }
+
+        .client-info-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 14px 16px; 
+        }
+        .client-info-item .label { 
+            font-size: 10px; 
+            text-transform: uppercase; 
+            color: var(--text-grey); 
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .client-info-item .value { 
+            font-size: 14px; 
+            font-weight: 600; 
+            color: var(--deep-navy);
+            word-break: break-word;
+        }
+
+        .receipt-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(10, 12, 107, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .receipt-row { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 8px 0; 
+            border-bottom: 1px solid #f0f0f0; 
+            font-size: 14px; 
+        }
+        .receipt-total { 
+            background: #f8f9ff; 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-top: 10px; 
+        }
+        .receipt-total .row { 
+            display: flex; 
+            justify-content: space-between; 
+            font-weight: bold; 
+            font-size: 18px; 
+        }
+
+        /* RIGHT SIDE: PAYMENT */
+        .payment-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .gcash-only-container {
+            background: #f0f4fe;
+            border-radius: 24px;
+            padding: 25px;
+            border: 2px solid var(--accent-blue);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .gcash-header { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px; 
+            margin-bottom: 15px; 
+            width: 100%;
+        }
+        .gcash-header i { 
+            font-size: 28px; 
+            color: #0057e0; 
+        }
+        .gcash-header h3 { 
+            letter-spacing: 1px; 
+            font-size: 22px; 
+            color: var(--deep-navy);
+        }
+
+        .qr-code { 
+            background: white; 
+            padding: 12px; 
+            border-radius: 18px; 
+            display: inline-block; 
+            margin: 10px auto 20px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            min-width: 200px;
+            min-height: 200px;
+        }
+        .qr-code img { 
+            width: 180px; 
+            height: 180px; 
+            display: block; 
+        }
+
+        .total-reminder {
+            background: var(--deep-navy);
+            color: white;
+            padding: 8px 25px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px auto 10px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 8px rgba(10,12,107,0.2);
+        }
+
+        .qr-reference {
+            font-family: monospace;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: 1px dashed var(--accent-blue);
+            font-weight: bold;
+            font-size: 15px;
+            margin-top: 10px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .payment-status { 
+            text-align: center; 
+            padding: 12px; 
+            border-radius: 12px; 
+            margin: 15px 0; 
+            font-size: 13px; 
+        }
+        .status-waiting { background: #fff3e0; color: #f57c00; }
+        .status-success { background: #e8f5e8; color: var(--success-green); }
+        .status-error { background: #ffebee; color: var(--error-red); }
+        
+        .btn { 
+            width: 100%; 
+            padding: 15px; 
+            border-radius: 50px; 
+            border: none; 
+            font-weight: bold; 
+            cursor: pointer; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            transition: 0.3s; 
+        }
+        .btn-primary { 
+            background: var(--deep-navy); 
+            color: white; 
+            margin-bottom: 10px; 
+        }
+        .btn-primary:hover { background: #1a1d85; }
+        .btn-secondary { 
+            background: transparent; 
+            color: var(--deep-navy); 
+            border: 1px solid var(--deep-navy); 
+        }
+        .btn-secondary:hover { background: rgba(10,12,107,0.05); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 850px) {
+            .payment-container { grid-template-columns: 1fr; }
+        }

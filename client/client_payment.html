@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bléum Nails · GCash Payment</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../client_styles/client_payment.css">
+
+</head>
+<body>
+
+<main class="payment-container">
+    <section class="receipt-section">
+        <header class="receipt-header">
+            <h1>Booking Summary</h1>
+            <p>Review your details before paying</p>
+        </header>
+
+        <div class="client-info-card">
+            <div class="client-info-grid">
+                <div class="client-info-item">
+                    <span class="label">Full Name</span>
+                    <span class="value" id="clientFullName">Loading...</span>
+                </div>
+                <div class="client-info-item">
+                    <span class="label">Phone</span>
+                    <span class="value" id="clientPhone">Loading...</span>
+                </div>
+                <div class="client-info-item">
+                    <span class="label">Email</span>
+                    <span class="value" id="clientEmail">Loading...</span>
+                </div>
+                <div class="client-info-item">
+                    <span class="label">Address</span>
+                    <span class="value" id="clientAddress">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="receipt-card">
+            <div class="receipt-row">
+                <span class="label">Service</span>
+                <span class="value" id="receiptService">Loading...</span>
+            </div>
+            <div class="receipt-row">
+                <span class="label">Date</span>
+                <span class="value" id="receiptDate">Loading...</span>
+            </div>
+            <div class="receipt-row">
+                <span class="label">Time</span>
+                <span class="value" id="receiptTime">Loading...</span>
+            </div>
+            
+            <div class="receipt-total">
+                <div class="row">
+                    <span>Total Amount</span>
+                    <span id="totalAmount">₱150.00</span>
+                </div>
+            </div>
+        </div>
+
+        <p style="font-size: 11px; color: var(--text-grey); text-align: center; font-style: italic;">
+            *Fee is non-refundable but allows for one rescheduling.
+        </p>
+    </section>
+
+    <section class="payment-section">
+        <div class="gcash-only-container">
+            <header class="gcash-header">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <h3>GCash Payment</h3>
+            </header>
+
+            <div class="total-reminder" id="gcashTotal">₱150.00</div>
+
+            <div class="qr-code" id="qrContainer">
+                <img id="dynamicQR" src="" alt="Scan with GCash" style="display: none;">
+                <div id="qrLoading" style="padding: 60px 20px; text-align: center;">
+                    <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+                    <p style="margin-top: 10px;">Generating secure QR code...</p>
+                </div>
+            </div>
+
+            <div class="qr-reference" id="qrExpiry">
+                <span id="referenceStatus">Initializing payment...</span>
+            </div>
+
+            <div id="paymentStatus" class="payment-status status-waiting">
+                <i class="fa-regular fa-clock"></i> <span id="statusMessage">Waiting for payment...</span>
+            </div>
+
+            <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-secondary" onclick="simulateSuccessfulPayment()" style="width: auto; padding: 8px 15px; font-size: 12px;">
+                    <i class="fa-solid fa-flask"></i> Demo: Simulate Payment
+                </button>
+            </div>
+        </div>
+
+        <div id="paymentSuccess" style="display: none; text-align: center; margin-top: 15px;">
+            <i class="fa-solid fa-circle-check" style="color: var(--success-green); font-size: 40px; margin-bottom: 10px;"></i>
+            <h3 style="color: var(--success-green);">Payment Verified!</h3>
+            <p style="margin: 10px 0;">Your booking is confirmed.</p>
+            <button class="btn btn-primary" onclick="goToDashboard()" style="margin-top: 15px;">Go to Dashboard</button>
+        </div>
+
+        <button class="btn btn-secondary" id="cancelBtn" onclick="goBack()">Cancel</button>
+    </section>
+</main>
+
+<script src="../client_script/client_payment.js"></script>
+
+</body>
+</html>

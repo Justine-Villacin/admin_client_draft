@@ -1,0 +1,150 @@
+/* --- BEFORE & AFTER SECTION --- */
+.transformation-section {
+    max-width: 1000px; margin: 0 auto 80px; padding: 0 20px; text-align: center;
+}
+
+.transformation-title {
+    font-size: 24px; color: var(--deep-navy); margin-bottom: 30px;
+    display: inline-block; border-bottom: 2px solid var(--accent-blue); padding-bottom: 10px;
+}
+body.dark-mode .transformation-title { color: #fffff0 !important; }
+
+.ba-container {
+    position: relative; width: 100%; max-width: 700px; height: 480px; 
+    margin: 0 auto; overflow: hidden; border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(10, 12, 107, 0.15);
+    border: 4px solid white; background: #f0f0f0; 
+}
+body.dark-mode .ba-container { border-color: #0F112A !important; }
+
+.ba-img-back {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;
+}
+
+/* FIX: SLIDER OVERLAY - NO DELAY */
+.ba-overlay {
+    position: absolute; top: 0; left: 0; width: 50%; height: 100%; 
+    overflow: hidden; z-index: 2; border-right: 3px solid white; 
+    box-shadow: 5px 0 15px rgba(0,0,0,0.2);
+    /* CRITICAL: Overrides global transition to make dragging instant */
+    transition: none !important; 
+}
+
+.ba-img-front {
+    position: absolute; top: 0; left: 0; height: 100%; object-fit: cover; display: block;
+}
+
+/* FIX: SLIDER INPUT - NO DELAY */
+.ba-slider {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 10; opacity: 0; cursor: ew-resize; margin: 0;
+    /* CRITICAL: Overrides global transition to make dragging instant */
+    transition: none !important; 
+}
+
+.slider-handle {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 40px; height: 40px; background: white; border-radius: 50%; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--deep-navy); box-shadow: 0 4px 10px rgba(0,0,0,0.3); pointer-events: none; 
+    /* Ensure handle doesn't lag either */
+    transition: none !important; 
+}
+
+.label {
+    position: absolute; top: 20px; background: rgba(0,0,0,0.6); color: white;
+    padding: 5px 15px; border-radius: 50px; font-size: 12px;
+    text-transform: uppercase; font-weight: bold; z-index: 4; backdrop-filter: blur(4px);
+}
+.label-before { left: 20px; }
+.label-after { right: 20px; }
+
+/* --- GALLERY GRID --- */
+.gallery-container { max-width: 1200px; margin: 0 auto; padding: 0 5% 100px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; }
+
+.gallery-card {
+    background: #ffffff; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(10, 12, 107, 0.05); transition: 0.3s;
+    border: 1px solid rgba(255, 255, 255, 0.6); cursor: pointer; position: relative;
+}
+body.dark-mode .gallery-card {
+    background-color: #0F112A !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.gallery-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(10, 12, 107, 0.15); }
+
+.gallery-img-wrapper { height: 300px; overflow: hidden; position: relative; }
+.gallery-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.gallery-card:hover .gallery-img-wrapper img { transform: scale(1.05); }
+
+.gallery-info { padding: 20px; text-align: center; }
+.gallery-info h3 { font-size: 18px; color: var(--deep-navy); margin-bottom: 5px; text-transform: uppercase; }
+body.dark-mode .gallery-info h3 { color: #fffff0 !important; }
+.gallery-info p { font-size: 13px; color: var(--text-grey); }
+body.dark-mode .gallery-info p { color: #ccc !important; }
+
+.view-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 12, 107, 0.4); display: flex;
+    align-items: center; justify-content: center; opacity: 0; transition: 0.3s;
+}
+.gallery-card:hover .view-overlay { opacity: 1; }
+.btn-view {
+    background: white; color: var(--deep-navy); padding: 10px 25px;
+    border-radius: 50px; font-size: 12px; font-weight: bold; text-transform: uppercase;
+}
+
+/* --- MODAL --- */
+.modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 12, 107, 0.6); backdrop-filter: blur(5px);
+    z-index: 2000; align-items: center; justify-content: center; padding: 20px;
+}
+body.dark-mode .modal-overlay { background: rgba(0, 0, 0, 0.8) !important; }
+
+.modal-content {
+    background: #ffffff; 
+    border-radius: 20px; 
+    width: 100%; 
+    max-width: 900px;
+    display: flex; 
+    overflow: hidden; 
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+    animation: fadeIn 0.3s ease-out;
+}
+body.dark-mode .modal-content { background-color: #0F112A !important; }
+
+.modal-img { width: 50%; background: #f0f0f0; }
+.modal-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.modal-details {
+    width: 50%; padding: 40px; display: flex; flex-direction: column;
+    justify-content: center; position: relative;
+}
+body.dark-mode .modal-details { background-color: #0F112A !important; }
+
+.close-modal {
+    position: absolute; top: 20px; right: 20px; background: none; border: none;
+    font-size: 24px; cursor: pointer; color: var(--text-grey);
+}
+body.dark-mode .close-modal { color: #fff !important; }
+
+.detail-row {
+    display: flex; justify-content: space-between; margin-bottom: 20px;
+    border-bottom: 1px solid #eee; padding-bottom: 10px;
+}
+body.dark-mode .detail-row { border-bottom-color: rgba(255,255,255,0.1) !important; }
+
+.detail-label { font-weight: bold; color: var(--deep-navy); text-transform: uppercase; font-size: 12px; }
+body.dark-mode .detail-label { color: #fffff0 !important; }
+.detail-value { color: var(--text-grey); font-size: 14px; text-align: right; }
+body.dark-mode .detail-value { color: #ccc !important; }
+.modal-title { font-size: 28px; color: var(--deep-navy); margin-bottom: 30px; }
+body.dark-mode .modal-title { color: #fffff0 !important; }
+
+@media (max-width: 900px) {
+    .modal-content { flex-direction: column; max-height: 90vh; overflow-y: auto; }
+    .modal-img, .modal-details { width: 100%; }
+    .modal-img { height: 300px; }
+}

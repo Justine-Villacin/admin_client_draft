@@ -25,7 +25,9 @@
           "user-select",
           "min-height: auto",
           "scrollbar-width",
-          "scrollbar-width: none"
+          "scrollbar-width: none",
+          "scrollbar-color",
+          "scrollbar-width: thin"
         ]
       }
     ],
@@ -37,6 +39,20 @@
         "image-alt": "off"
       }
     ],
-    "meta-viewport": "off"
+    "meta-viewport": "off",
+    "compat-api/html": [
+      "default",
+      {
+        "ignore": [
+          "video[playsinline]"
+        ]
+      }
+    ],
+    "axe/aria": [
+      "default",
+      {
+        "aria-required-attr": "off"
+      }
+    ]
   }
 }
