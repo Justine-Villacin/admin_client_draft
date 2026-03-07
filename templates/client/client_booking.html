@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Summary - Bléum Nails</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../../static/images/logo.png">
+    <link rel="stylesheet" href="../../static/client_styles/client_booking.css">
+    <!-- <link rel="stylesheet" href="../../static/theme/theme.css"> -->
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Bléum Nails</div>
+        <div class="menu">
+            <button class="menu-item" onclick="window.location.href='client_dashboard.html'">Dashboard</button>
+            <button class="menu-item active" onclick="window.location.href='client_booking.html'">History</button>
+            <button class="menu-item" onclick="window.location.href='client_gallery.html'">Gallery</button>
+            <button class="menu-item" onclick="window.location.href='client_feedback.html'">Feedback</button>
+            <button class="menu-item" onclick="window.location.href='client_account.html'">Account</button>
+            
+            <div class="user-profile">
+                <div class="user-avatar" id="navAvatar">U</div>
+                <button class="btn-logout" onclick="app.logoutRequest()">Log Out</button>
+            </div>
+        </div>
+    </nav>
+
+<section id="dashboardSection" class="view-section">
+    <!-- Title wrapper centered like other pages -->
+    <div class="section-title-wrapper">
+        <h1>Booking History</h1>
+        <p class="sub-text" id="bookingCount">0 appointment(s)</p>
+    </div>
+
+    <!-- keep glass panel around table for consistent styling -->
+    <div class="booking-summary-container glass-panel">
+        <div class="table-container">
+            <table class="booking-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Service</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingTableBody">
+                    <tr id="noBookingsRow">
+                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-grey); font-style: italic;">
+                            No appointments booked yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ALERT & CONFIRM MODALS -->
+<div id="alertPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h3 id="alertTitle" class="popup-title">Notification</h3>
+        <p id="alertMessage" class="popup-msg">Message</p>
+        <div class="popup-actions">
+            <button class="btn-popup btn-confirm" onclick="app.closeAlert()">OK</button>
+        </div>
+    </div>
+</div>
+
+<div id="confirmPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h3 id="confirmTitle" class="popup-title">Confirm</h3>
+        <p id="confirmMessage" class="popup-msg">Sure?</p>
+        <div class="popup-actions">
+            <button class="btn-popup btn-cancel-popup" onclick="app.closeConfirm()">Cancel</button>
+            <button class="btn-popup btn-confirm" id="confirmOkBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div id="receiptModal" class="popup-overlay">
+    <div class="popup-box" style="max-width: 450px;">
+        <h2 class="popup-title">Payment Successful</h2>
+        <i class="fa-solid fa-circle-check" style="font-size: 50px; color: var(--success-green); margin: 20px 0;"></i>
+        <div class="receipt-container">
+            <div style="text-align: center; margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+                <strong style="font-size: 18px;">BLÉUM NAILS</strong><br>
+                <span style="font-size: 11px;">Official Receipt</span>
+            </div>
+            
+            <!-- Receipt Details - REMOVED ALL DEFAULT TEXT -->
+            <div class="receipt-row">
+                <span>Receipt No.:</span> 
+                <span id="recId"></span>
+            </div>
+            <div class="receipt-row">
+                <span>Date:</span> 
+                <span id="recDate"></span>
+            </div>
+            <div class="receipt-row">
+                <span>Time:</span> 
+                <span id="recTime"></span>
+            </div>
+            
+            <div style="margin: 15px 0; border-top: 1px dashed #ccc;"></div>
+            
+            <div class="receipt-row">
+                <span>Client:</span> 
+                <span id="recName"></span>
+            </div>
+            <div class="receipt-row">
+                <span>Service:</span> 
+                <span id="recService"></span>
+            </div>
+            
+            <div style="margin: 15px 0; border-top: 1px dashed #ccc;"></div>
+            
+            <div class="receipt-row receipt-total">
+                <span style="font-size: 16px;">TOTAL AMOUNT:</span> 
+                <span id="recTotal" style="font-size: 18px; color: var(--deep-navy);"></span>
+            </div>
+            
+            <div style="margin-top: 15px; text-align: center; font-size: 10px; color: var(--text-grey);">
+                <i class="fa-regular fa-circle-check"></i> Paid via GCash<br>
+                This serves as your official receipt
+            </div>
+        </div>
+        <div class="popup-actions" style="gap: 10px;">
+            <button class="btn-popup btn-secondary" onclick="app.downloadReceiptPDF()" style="background: transparent; border: 1px solid var(--deep-navy);">
+                <i class="fa-solid fa-download"></i> Download
+            </button>
+            <button class="btn-popup btn-confirm" onclick="app.closeReceipt()">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+    <script src="../../static/client_script/client_booking.js"></script>
+    <!-- <script src="../../static/theme/theme.js"></script> -->
+</body>
+</html>

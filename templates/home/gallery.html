@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - Bléum Nails</title>
+    <link rel="icon" type="image/png" href="../../static/images/logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../../static/home_styles/gallery.css">
+    <link rel="stylesheet" href="../../static/home_styles/home_global.css">
+    <link rel="stylesheet" href="../../static/theme/theme.css">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Bléum Nails</div>
+        <div class="hamburger" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></div>
+        <div class="menu" id="navMenu">
+            <a href="../../index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="services.html">Services</a>
+            <a href="gallery.html" style="color: var(--accent-blue);">Gallery</a>
+            <a href="blogs.html">Blogs</a>
+            <a href="faqs.html">FAQs</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="contact.html">Contact</a>
+
+            <button class="btn-appointment" onclick="window.location.href='../auth/login.html'">Appointment</button>
+            <button class="theme-toggle-btn" aria-label="Toggle Dark Mode" style="background:none; border:none; color:inherit; font-size:18px; cursor:pointer; margin-right:2px;">
+            <i class="fa-solid fa-moon"></i> </button>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>Gallery</h1>
+        <p>A showcase of artistry, precision, and transformation.</p>
+    </div>
+
+    <div class="transformation-section">
+        <h2 class="transformation-title">The Transformation</h2>
+        <p style="margin-bottom: 20px; color: #666; font-size: 14px;">Drag the slider to see the difference.</p>
+        
+        <div class="ba-container" id="baContainer">
+            <span class="label label-after" id="labelAfter">After</span>
+            <span class="label label-before" id="labelBefore">Before</span>
+            
+
+        <img src="../../static/images/after.jpg" class="ba-img-back" alt="After">
+            
+            <div class="ba-overlay" id="baOverlay">
+                <img src="../../static/images/before.jpg" class="ba-img-front" id="baFrontImg" alt="Before">
+            </div>
+
+            <div class="slider-handle" id="sliderHandle"><i class="fa-solid fa-arrows-left-right"></i></div>
+            <input type="range" min="0" max="100" value="50" class="ba-slider" id="baSlider" oninput="updateSlider(this.value)">
+        </div>
+    </div>
+
+    <div class="gallery-container">
+        <h2 class="transformation-title" style="margin-bottom: 40px; display: block; text-align: center; border: none;">Featured Works</h2>
+        <div class="gallery-grid" id="galleryGrid">
+            </div>
+    </div>
+
+    <div class="modal-overlay" id="galleryModal">
+        <div class="modal-content">
+            <div class="modal-img">
+                <img src="" id="modalImage" alt="Nail Design">
+            </div>
+            <div class="modal-details">
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+                <h2 class="modal-title" id="modalTitle">Design Name</h2>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Service</span>
+                    <span class="detail-value" id="modalService">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Started</span>
+                    <span class="detail-value" id="modalStarted">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Lasted (Duration)</span>
+                    <span class="detail-value" id="modalDuration">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Longevity</span>
+                    <span class="detail-value" id="modalLongevity">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Artist</span>
+                    <span class="detail-value" id="modalArtist">--</span>
+                </div>
+
+                <p style="margin-top: 20px; font-size: 13px; color: #888; text-align: center;">
+                    <em>*Images are updated by Admin. Actual longevity depends on aftercare.</em>
+                </p>
+                <button id="bookThisLookBtn" class="btn-appointment" style="margin-top: 30px; width: 100%; text-align: center;">Book This Look</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../static/home_script/gallery.js"></script>
+    <script src="../../static/theme/theme.js"></script>
+</body>
+</html>
