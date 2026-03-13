@@ -3,38 +3,28 @@
    ========================================= */
 .main-content {
     position: relative;
-    padding-top: 30px;
+    padding: 30px;
+    width: 100%;
 }
 
-.controls-bar {
+/* Wrapper for Search + Filter to keep them left-aligned */
+.controls-left {
     display: flex;
-    justify-content: space-between;
+    gap: 15px;
     align-items: center;
-    margin-bottom: 25px;
 }
 
 .search-box {
-    position: relative;
     width: 300px; 
 }
 
 .search-box input {
-    width: 100%;
-    padding: 12px 15px 12px 40px;
-    border-radius: 50px;
-    border: 1px solid #ccc;
-    font-size: 13px;
-    outline: none;
-    background: white;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    height: 45px; 
 }
 
-.search-box i {
-    position: absolute;
-    left: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #999;
+.filter-select {
+    height: 45px; 
+    min-width: 160px;
 }
 
 /* =========================================
@@ -67,18 +57,18 @@
 .stat-card span {
     font-size: 28px;
     font-weight: bold;
-    color: var(--deep-navy);
-    font-family: var(--font-main);
+    color: #0a0c6b;
 }
 
 /* =========================================
-   SERVICES GRID (LEFT ALIGNED)
+   SERVICES GRID
    ========================================= */
 .services-grid-admin {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start; 
     gap: 25px;
+    width: 100%;
 }
 
 .admin-service-card {
@@ -92,6 +82,8 @@
     transition: transform 0.3s ease;
     display: flex;
     flex-direction: column;
+    height: 100%;
+    min-height: 280px; 
 }
 
 /* Tablet: 2 Items per row */
@@ -105,6 +97,26 @@
 @media (max-width: 768px) {
     .admin-service-card {
         flex: 0 0 100%;
+    }
+    .controls-bar {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    .controls-left {
+        flex-direction: column;
+        width: 100%;
+        align-items: stretch;
+    }
+    .search-box {
+        width: 100%;
+    }
+    .filter-select {
+        width: 100%;
+    }
+    .btn-primary {
+        width: 100%;
+        justify-content: center;
     }
 }
 
@@ -125,14 +137,14 @@
     text-transform: uppercase;
 }
 
-.badge-active { background: #e3f2fd; color: var(--deep-navy); }
+.badge-active { background: #e3f2fd; color: #0a0c6b; }
 .badge-soon { background: #fff3e0; color: #f57c00; }
 .badge-hidden { background: #f5f5f5; color: #999; }
 
 /* Uniform Icon Color */
 .card-icon {
     font-size: 28px;
-    color: var(--accent-blue);
+    color: #4facfe;
     margin-bottom: 15px;
     width: 50px;
     height: 50px;
@@ -146,19 +158,22 @@
 .card-title {
     font-size: 18px;
     font-weight: bold;
-    color: var(--deep-navy);
+    color: #0a0c6b;
     margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .card-price {
     font-size: 16px;
-    color: var(--accent-blue);
+    color: #4facfe;
     font-weight: bold;
-    margin-bottom: 5px; /* Reduced to make room for DP label */
+    margin-bottom: 5px; 
     font-family: sans-serif; 
 }
 
-/* New style for the DP Label inside card */
+/* DP Label inside card */
 .card-dp-label {
     margin-bottom: 15px;
 }
@@ -169,6 +184,12 @@
     line-height: 1.5;
     flex: 1; 
     margin-bottom: 20px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
 }
 
 .card-actions {
@@ -188,33 +209,43 @@
     font-size: 12px;
     cursor: pointer;
     font-weight: bold;
-    color: var(--deep-navy);
+    color: #0a0c6b;
     transition: 0.2s;
 }
 
 .btn-card-action:hover { background: #f0f0f0; }
 .btn-delete-card:hover { background: #fff0f0; color: #d32f2f; border-color: #ffcccc; }
 
-/* =========================================
-   MODAL STYLES
-   ========================================= */
-.modal-overlay {
-    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(10, 12, 107, 0.5); z-index: 2000;
-    justify-content: center; align-items: center; backdrop-filter: blur(3px);
+.btn-primary {
+    background: #0a0c6b;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    height: 45px; 
 }
 
+/* =========================================
+   MODAL STYLES (Specific Service Form)
+   ========================================= */
 .service-modal-style {
     background: white;
     width: 550px;
+    max-width: 90%;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
 }
 
 .service-modal-style .modal-header {
     background: white;
-    color: var(--deep-navy);
+    color: #0a0c6b;
     padding: 20px 30px;
     display: flex;
     justify-content: space-between;
@@ -239,14 +270,48 @@
     transition: 0.2s;
 }
 
-.service-modal-style .close-modal:hover { color: var(--deep-navy); }
+.service-modal-style .close-modal:hover { color: #0a0c6b; }
 
 .modal-body { padding: 30px; }
 
-.form-row { display: flex; gap: 20px; }
-.form-group { margin-bottom: 20px; text-align: left; }
-.form-group label { display: block; font-size: 12px; font-weight: bold; color: var(--deep-navy); margin-bottom: 8px; }
-.form-group input, .form-group textarea, .form-group select {
+/* --- FORM LAYOUTS --- */
+.form-row { 
+    display: flex; 
+    gap: 20px; 
+    width: 100%;
+}
+
+.form-group { 
+    margin-bottom: 20px; 
+    text-align: left; 
+    flex: 1; 
+}
+
+.form-group label { 
+    display: block; 
+    font-size: 12px; 
+    font-weight: bold; 
+    color: #0a0c6b; 
+    margin-bottom: 8px; 
+}
+
+/* Fixed Height for Consistency */
+.form-group input, 
+.form-group select {
+    width: 100%;
+    padding: 0 12px; 
+    height: 45px; 
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: 0.2s;
+    background: #fafafa;
+    line-height: 45px; 
+}
+
+.form-group textarea {
     width: 100%;
     padding: 12px;
     border: 1px solid #e0e0e0;
@@ -256,15 +321,20 @@
     outline: none;
     transition: 0.2s;
     background: #fafafa;
+    resize: none; 
+    height: 100px; 
 }
-.form-group input:focus, .form-group textarea:focus { 
-    border-color: var(--accent-blue); 
+
+.form-group input:focus, 
+.form-group textarea:focus, 
+.form-group select:focus { 
+    border-color: #4facfe; 
     background: white;
 }
 
 .btn-save {
     width: 100%;
-    background: var(--accent-blue);
+    background: #4facfe;
     color: white;
     border: none;
     padding: 14px;
@@ -277,12 +347,4 @@
     letter-spacing: 1px;
     transition: 0.2s;
 }
-.btn-save:hover { background: var(--deep-navy); }
-
-/* --- REUSED CLEAN MODALS (Alert/Confirm) --- */
-.clean-style { background: white; width: 400px; padding: 40px; text-align: center; border-radius: 12px; }
-.clean-style h3 { color: var(--deep-navy); font-size: 18px; margin-bottom: 10px; letter-spacing: 1px; }
-.clean-style p { color: #666; margin-bottom: 30px; font-size: 14px; }
-.clean-actions { display: flex; justify-content: center; gap: 15px; }
-.btn-clean-cancel { background: white; border: 1px solid var(--deep-navy); color: var(--deep-navy); padding: 10px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 12px; }
-.btn-clean-confirm { background: var(--deep-navy); border: 1px solid var(--deep-navy); color: white; padding: 10px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 12px; }
+.btn-save:hover { background: #0a0c6b; }

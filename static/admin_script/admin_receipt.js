@@ -1,69 +1,109 @@
 document.addEventListener('DOMContentLoaded', () => {
     loadReceipts();
     
-    // Listen for typing in the search bar for real-time filtering
-    document.getElementById('receiptSearch').addEventListener('input', loadReceipts);
+    // Real-time search listener
+    const searchInput = document.getElementById('receiptSearch');
+    if(searchInput) {
+        searchInput.addEventListener('input', loadReceipts);
+    }
 });
 
 function loadReceipts() {
     // 1. Fetch Data
-    const rawReceipts = JSON.parse(localStorage.getItem('adminReceipts')) || [];
+    let rawReceipts = [];
+    try {
+        rawReceipts = JSON.parse(localStorage.getItem('adminReceipts')) || [];
+    } catch (e) {
+        console.error("Error reading receipts", e);
+        rawReceipts = [];
+    }
+
     const tbody = document.getElementById('receiptTableBody');
     const noMsg = document.getElementById('noReceiptsMsg');
-    const searchVal = document.getElementById('receiptSearch').value.toLowerCase();
+    const totalDisplay = document.getElementById('totalRevenueDisplay');
+    const searchVal = document.getElementById('receiptSearch') ? document.getElementById('receiptSearch').value.toLowerCase() : '';
 
-    tbody.innerHTML = '';
+    // Clear current table
+    if(tbody) tbody.innerHTML = '';
 
-    // 2. STRICT FILTER: Only show receipts that have an E-Wallet Reference Number
-    // (This ensures pending/unpaid bookings don't accidentally show up here)
-    const validReceipts = rawReceipts.filter(r => r.referenceNumber && r.referenceNumber.trim() !== "");
+    // 2. Validate Data
+    // Ensure records have a reference number and a valid amount
+    const validReceipts = rawReceipts.filter(r => 
+        r.referenceNumber && 
+        r.referenceNumber.trim() !== "" &&
+        !isNaN(parseFloat(r.amount))
+    );
 
-    // 3. Calculate Total Revenue (Only from valid, referenced payments)
-    const total = validReceipts.reduce((sum, r) => sum + parseFloat(r.amount || 0), 0);
-    document.getElementById('totalRevenueDisplay').innerText = `₱${total.toFixed(2)}`;
+    // 3. Calculate Total Revenue
+    const total = validReceipts.reduce((sum, r) => sum + parseFloat(r.amount), 0);
+    if(totalDisplay) {
+        totalDisplay.innerText = `₱${total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    }
 
-    // 4. Search Filter & Sort (Newest First)
+    // 4. Filter & Sort (Newest First)
     const filtered = validReceipts.filter(r => {
-        // We compile all text into one string to make it easily searchable
-        const str = `${r.referenceNumber} ${r.clientName} ${r.service} ${r.method}`.toLowerCase();
-        return str.includes(searchVal);
+        const dateStr = new Date(r.timestamp).toLocaleDateString().toLowerCase();
+        const searchStr = `${r.referenceNumber} ${r.clientName} ${r.service} ${r.method} ${dateStr}`.toLowerCase();
+        return searchStr.includes(searchVal);
     }).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-    // Display Empty State if no matches
+    // Display Empty State
     if(filtered.length === 0) {
-        noMsg.style.display = 'block';
+        if(noMsg) noMsg.style.display = 'block';
         return;
     }
-    noMsg.style.display = 'none';
+    if(noMsg) noMsg.style.display = 'none';
 
     // 5. Render Rows
     filtered.forEach(r => {
         const row = document.createElement('tr');
         
+        // Format Date
         const dateObj = new Date(r.timestamp);
-        const dateStr = dateObj.toLocaleDateString() + ' ' + dateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const dateFormatted = dateObj.toLocaleDateString('en-US', {
+            year: 'numeric', month: 'short', day: 'numeric'
+        });
+        const timeFormatted = dateObj.toLocaleTimeString('en-US', {
+            hour: '2-digit', minute:'2-digit'
+        });
 
-        // Determine icon based on method (optional nice touch for UI)
-        let methodIcon = "fa-mobile-alt";
-        if (r.method && r.method.toLowerCase().includes("bank")) methodIcon = "fa-university";
+        // Icon Logic
+        let methodIcon = "fa-wallet"; // Default wallet
+        const methodLower = (r.method || '').toLowerCase();
+        if (methodLower.includes("bank") || methodLower.includes("card")) methodIcon = "fa-credit-card";
+        if (methodLower.includes("cash")) methodIcon = "fa-money-bill-wave";
+        if (methodLower.includes("gcash")) methodIcon = "fa-mobile-screen";
 
         row.innerHTML = `
-            <td><span class="receipt-id">${r.referenceNumber}</span></td>
-            <td style="color:#666; font-size:13px;">${dateStr}</td>
-            <td style="font-weight:600; color:var(--deep-navy);">${r.clientName}</td>
-            <td>${r.service}</td>
             <td>
-                <div class="pay-method">
-                    <i class="fas ${methodIcon}"></i> ${r.method || 'E-Wallet'}
+                <span class="receipt-id">${r.referenceNumber}</span>
+            </td>
+            <td>
+                <div style="font-weight:bold; color:var(--deep-navy); font-size:12px;">${dateFormatted}</div>
+                <div style="color:#888; font-size:11px;">${timeFormatted}</div>
+            </td>
+            <td style="font-weight:600; color:var(--deep-navy);">${r.clientName}</td>
+            <td>
+                <span style="background:#f8fbff; color:var(--accent-blue); padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold;">
+                    ${r.service}
+                </span>
+            </td>
+            <td>
+                <div class="pay-method" style="display:flex; align-items:center; gap:8px;">
+                    <i class="fas ${methodIcon}" style="color:#666;"></i> 
+                    ${r.method || 'E-Wallet'}
                 </div>
             </td>
-            <td style="font-weight:bold; color:var(--deep-navy);">₱${parseFloat(r.amount).toFixed(2)}</td>
+            <td style="font-weight:bold; color:var(--deep-navy);">
+                ₱${parseFloat(r.amount).toLocaleString('en-US', {minimumFractionDigits: 2})}
+            </td>
             <td style="text-align: right;">
-                <span class="status-badge st-completed" style="background:#e8f5e9; color:#2e7d32; border:1px solid #c8e6c9;">
+                <span class="status-badge st-completed" style="background:#e8f5e9; color:#2e7d32; border:1px solid #c8e6c9; padding: 5px 10px; border-radius:15px; font-size:11px; font-weight:bold;">
                     <i class="fas fa-check-circle"></i> PAID
                 </span>
             </td>
         `;
-        tbody.appendChild(row);
+        
+        if(tbody) tbody.appendChild(row);
     });
 }

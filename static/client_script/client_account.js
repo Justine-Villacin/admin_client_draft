@@ -93,33 +93,51 @@
 
         updateProgressBar: function() {
             let count = 0;
-            const total = 6;
+            // Total is now 5 (Name, Phone, Age, Sex, Profile Image)
+            // Address and Allergies are excluded as they are optional
+            const total = 5; 
+
             if (AppState.currentUser?.fullName) count++;
             if (AppState.currentUser?.phone) count++;
             if (AppState.currentUser?.age) count++;
             if (AppState.currentUser?.sex) count++;
-            if (AppState.currentUser?.address) count++;
             if (AppState.currentUser?.profileImage) count++;
+
             const percentage = (count / total) * 100;
-            document.getElementById('completionBar').style.width = percentage + "%";
-            document.getElementById('completionPercentage').textContent = Math.round(percentage) + "%";
+            
+            // Ensure it doesn't exceed 100% and update the UI
+            const finalPercentage = Math.min(Math.round(percentage), 100);
+            
+            const bar = document.getElementById('completionBar');
+            const text = document.getElementById('completionPercentage');
+            
+            if (bar) bar.style.width = finalPercentage + "%";
+            if (text) text.textContent = finalPercentage + "%";
         },
 
         saveProfile: function() {
             if (!AppState.currentUser) return;
-            AppState.currentUser.fullName = document.getElementById('editName').value;
-            AppState.currentUser.phone = document.getElementById('editPhone').value;
-            AppState.currentUser.age = document.getElementById('editAge').value;
-            AppState.currentUser.sex = document.getElementById('editSex').value;
-            AppState.currentUser.address = document.getElementById('editAddress').value;
-            AppState.currentUser.allergies = document.getElementById('editAllergies').value;
 
-            if (!AppState.currentUser.fullName || !AppState.currentUser.phone) {
-                this.showAlert("Incomplete", "Name and Phone Number are required.");
+            // Get values from inputs
+            const updatedData = {
+                fullName: document.getElementById('editName').value.trim(),
+                phone: document.getElementById('editPhone').value.trim(),
+                age: document.getElementById('editAge').value.trim(),
+                sex: document.getElementById('editSex').value.trim(),
+                address: document.getElementById('editAddress').value.trim(), // Still saved, but optional
+                allergies: document.getElementById('editAllergies').value.trim() // Still saved, but optional
+            };
+
+            // Validation for the 100% required fields (excluding image, handled separately)
+            if (!updatedData.fullName || !updatedData.phone || !updatedData.age || !updatedData.sex) {
+                this.showAlert("Incomplete Profile", "Name, Phone, Age, and Sex are required to reach 100% completion.");
                 return;
             }
 
+            // Merge and save
+            Object.assign(AppState.currentUser, updatedData);
             sessionStorage.setItem('currentUser', JSON.stringify(AppState.currentUser));
+            
             let allUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
             const idx = allUsers.findIndex(u => u.email === AppState.currentUser.email);
             if (idx !== -1) {
@@ -129,7 +147,7 @@
 
             this.updateProfileAvatar();
             this.updateProgressBar();
-            this.showAlert("Success", "Profile updated successfully.");
+            this.showAlert("Success", "Profile updated! You are now closer to booking eligibility.");
         },
 
         // ----- Email change -----

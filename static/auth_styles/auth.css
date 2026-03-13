@@ -19,11 +19,6 @@
     --transition-speed: 0.4s;
 }
 
-/* Theme Transition Wrapper */
-body.theme-transition, body.theme-transition * {
-    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
-}
-
 * {
     box-sizing: border-box;
     font-family: var(--font-main);
@@ -303,9 +298,9 @@ input:focus ~ label, input:not(:placeholder-shown) ~ label {
     align-items: center;
 }
 
-.btn-home, .theme-toggle-btn {
+.btn-home {
     text-decoration: none; color: #0a0c6b;
-    background: #ffffff; padding: 12px;
+    background: #ffffff; padding: 12px 25px; gap: 10px;
     border-radius: 50px; font-family: var(--font-main);
     font-weight: bold; font-size: 13px;
     text-transform: uppercase; letter-spacing: 1px;
@@ -314,22 +309,19 @@ input:focus ~ label, input:not(:placeholder-shown) ~ label {
     transition: all 0.3s ease; border: none; cursor: pointer;
 }
 
-.btn-home { padding: 12px 25px; gap: 10px; }
-.theme-toggle-btn { width: 42px; height: 42px; font-size: 16px; }
-
-.btn-home:hover, .theme-toggle-btn:hover {
+.btn-home:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 25px rgba(10, 12, 107, 0.25);
     color: #6c99e8;
 }
 
 /* =========================================
-   7. MODALS
+   7. MODALS (UPDATED BACKGROUND)
    ========================================= */
 .modal-overlay {
     display: none; position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
-    background-color: rgba(10, 12, 107, 0.6);
+    background-color: rgba(10, 12, 107, 0.85); /* <-- Made more Deep Navy */
     z-index: 2000; justify-content: center; align-items: center;
     backdrop-filter: blur(5px);
 }
@@ -353,108 +345,6 @@ input:focus ~ label, input:not(:placeholder-shown) ~ label {
 .btn-confirm { background: var(--deep-navy); color: #fff; }
 .btn-cancel { background: #eee; color: #555; }
 
-/* =========================================
-   8. DARK MODE OVERRIDES
-   ========================================= */
-body.dark-mode {
-    --bg-cream: #050624; 
-    --deep-navy: #fffff0; /* This turns default text white */
-    --text-grey: #a0a0a0;
-    --accent-blue: #8ab4f8;
-    --white: #0F112A; 
-    --input-bg: rgba(255,255,255,0.03);
-    --input-border: rgba(255,255,255,0.1);
-    --bg-gradient: radial-gradient(circle at 50% 0%, rgba(30, 34, 80, 0.3) 0%, transparent 60%);
-}
-
-body.dark-mode .container {
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255,255,255,0.05);
-}
-
-body.dark-mode .left-panel::after {
-    background: rgba(5, 6, 36, 0.4);
-}
-
-body.dark-mode .input-group label, 
-body.dark-mode .password-wrapper label {
-    background-color: var(--white); 
-}
-
-/* FIX: "Remember Me" Checkbox in Dark Mode */
-body.dark-mode .checkmark {
-    background-color: rgba(255, 255, 255, 0.1); /* Visible faint background */
-    border-color: rgba(255, 255, 255, 0.5); /* Stronger border */
-}
-body.dark-mode .custom-checkbox:hover input ~ .checkmark {
-    border-color: var(--accent-blue);
-}
-body.dark-mode .custom-checkbox input:checked ~ .checkmark {
-    background-color: var(--accent-blue);
-    border-color: var(--accent-blue);
-}
-body.dark-mode .custom-checkbox input:checked ~ .checkmark:after {
-    border-color: #050624; /* Dark tick mark */
-}
-
-/* FIX: "Forgot Password" Link Color in Dark Mode */
-body.dark-mode .forgot-link {
-    color: #8ab4f8 !important; /* Neon blue to stand out */
-}
-body.dark-mode .forgot-link:hover {
-    text-decoration: underline;
-    color: #fff !important;
-}
-
-body.dark-mode .captcha-display {
-    background: #1a1d3a;
-    border-color: rgba(255,255,255,0.1);
-}
-body.dark-mode .captcha-display::before {
-    background-image: repeating-linear-gradient(
-        45deg, transparent, transparent 5px,
-        rgba(255, 255, 255, 0.03) 5px, rgba(255, 255, 255, 0.03) 10px
-    );
-}
-
-body.dark-mode .social-btn.google {
-    background: #ffffff; color: #333; border: none;
-}
-body.dark-mode .social-btn.google:hover {
-    background: #e0e0e0;
-}
-
-body.dark-mode .btn-home, 
-body.dark-mode .theme-toggle-btn {
-    background: rgba(255,255,255,0.1);
-    color: #fffff0;
-}
-body.dark-mode .btn-home:hover, 
-body.dark-mode .theme-toggle-btn:hover {
-    background: rgba(255,255,255,0.2);
-}
-
-body.dark-mode .modal-overlay { background-color: rgba(0, 0, 0, 0.8); }
-body.dark-mode .btn-cancel { background: #333; color: #ccc; }
-
-/* FIX: Primary Button Visibility (Login/Signup/Forgot Password) */
-body.dark-mode .btn-primary,
-body.dark-mode .btn-confirm {
-    background-image: linear-gradient(90deg, #6c99e8 0%, #8ab4f8 100%) !important;
-    background-color: transparent !important;
-    color: #050624 !important; /* Dark text for contrast */
-    box-shadow: 0 0 15px rgba(108, 153, 232, 0.3) !important;
-    border: none !important;
-}
-
-body.dark-mode .btn-primary:hover,
-body.dark-mode .btn-confirm:hover {
-    background-image: linear-gradient(90deg, #ffffff 0%, #e0e0e0 100%) !important;
-    color: #050624 !important;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5) !important;
-}
-
-body.dark-mode .footer a { color: #8ab4f8; }
 
 /* Animations */
 @keyframes contentFloat {

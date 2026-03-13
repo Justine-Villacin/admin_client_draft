@@ -6,15 +6,11 @@
     <title>Sign Up - Bléum Nails</title>
     <link rel="icon" type="image/png" href="../../static/images/logo.png">
     <link rel="stylesheet" href="../../static/auth_styles/auth.css">
-    <link rel="stylesheet" href="../../static/theme/theme.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
 
     <div class="top-nav">
-        <button class="theme-toggle-btn" aria-label="Toggle Dark Mode">
-            <i class="fa-solid fa-moon"></i>
-        </button>
         <a href="../../index.html" class="btn-home">
             <i class="fa-solid fa-house"></i> Home
         </a>
@@ -32,8 +28,13 @@
 
                 <form id="signupForm">
                     <div class="input-group">
-                        <input type="text" id="fullName" placeholder=" " required>
-                        <label for="fullName">Full Name</label>
+                        <input type="text" id="firstName" placeholder=" " required>
+                        <label for="firstName">First Name</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="lastName" placeholder=" " required>
+                        <label for="lastName">Surname</label>
                     </div>
 
                     <div class="input-group">
@@ -96,6 +97,5 @@
     </div>
 
     <script src="../../static/auth_script/signup.js"></script>
-    <script src="../../static/theme/theme.js"></script>
 </body>
 </html>

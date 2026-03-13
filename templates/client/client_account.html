@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" type="image/png" href="../../static/images/logo.png">
     <link rel="stylesheet" href="../../static/client_styles/client_account.css">
-    <!-- <link rel="stylesheet" href="../../static/theme/theme.css"> -->
+    <link rel="stylesheet" href="../../static/client_styles/client_global.css">
     
 </head>
 <body>
@@ -16,7 +16,7 @@
         <div class="logo">Bléum Nails</div>
         <div class="menu">
             <button class="menu-item" onclick="window.location.href='client_dashboard.html'">Dashboard</button>
-            <button class="menu-item" onclick="window.location.href='client_booking.html'">History</button>
+            <button class="menu-item" onclick="window.location.href='client_history.html'">History</button>
             <button class="menu-item" onclick="window.location.href='client_gallery.html'">Gallery</button>
             <button class="menu-item" onclick="window.location.href='client_feedback.html'">Feedback</button>
             <button class="menu-item active" onclick="window.location.href='client_account.html'">Account</button>
@@ -244,9 +244,6 @@
     <div class="popup-box" style="max-width: 500px;">
         <div class="camera-modal-header">
             <h2 class="popup-title">Take Photo</h2>
-            <button class="btn-popup btn-cancel-popup" onclick="app.closeCameraModal()" style="padding: 8px 15px; font-size: 11px;">
-                <i class="fa-solid fa-xmark"></i> Close
-            </button>
         </div>
         
         <p style="text-align: center; color: var(--text-grey); margin-bottom: 15px; font-size: 14px;">
@@ -457,7 +454,6 @@
 </div>
 
 <script src="../../static/client_script/client_account.js"></script>
-<!-- <script src="../../static/theme/theme.js"></script> -->
 
 </body>
 </html>

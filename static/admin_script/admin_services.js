@@ -10,10 +10,16 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('customConfirmModal').style.display = 'none';
         }
     });
+
+    // Header Date
+    const dateEl = document.getElementById('headerDate');
+    if(dateEl) {
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        dateEl.innerText = new Date().toLocaleDateString('en-US', options);
+    }
 });
 
-// Default Services Data (Using Peso)
-// Added 'downpayment' field to defaults
+// Default Services Data
 const DEFAULT_SERVICES = [
     { id: 1, name: "Soft Gel Extensions", price: "650.00", downpayment: "200.00", desc: "Full cover tip made of soft gel adhered to natural nail. Adds length and strength.", icon: "fa-solid fa-hand-sparkles", status: "Active" },
     { id: 2, name: "Gel Manicure", price: "450.00", downpayment: "150.00", desc: "Long-lasting manicure using gel polish cured under UV lamp. High-gloss finish.", icon: "fa-solid fa-paintbrush", status: "Active" },
@@ -24,28 +30,41 @@ const DEFAULT_SERVICES = [
 ];
 
 function initializeDefaultServices() {
-    if (!localStorage.getItem('bleumServices')) {
+    const stored = localStorage.getItem('bleumServices');
+    if (!stored || stored === '[]') {
         localStorage.setItem('bleumServices', JSON.stringify(DEFAULT_SERVICES));
     }
 }
 
 // --- RENDER LOGIC ---
 function renderServices() {
-    const services = JSON.parse(localStorage.getItem('bleumServices')) || [];
+    let services = [];
+    try {
+        services = JSON.parse(localStorage.getItem('bleumServices')) || [];
+    } catch (e) {
+        services = [];
+    }
+
     const container = document.getElementById('servicesGrid');
     const searchVal = document.getElementById('searchInput').value.toLowerCase();
+    const filterVal = document.getElementById('filterStatus').value; // Get selected filter
 
-    // Stats
+    // Stats (Always calculate on TOTAL dataset, not filtered)
     document.getElementById('totalServicesCount').innerText = services.length;
     document.getElementById('activeServicesCount').innerText = services.filter(s => s.status === 'Active').length;
     document.getElementById('comingSoonCount').innerText = services.filter(s => s.status === 'Coming Soon').length;
 
     container.innerHTML = '';
 
-    const filtered = services.filter(s => s.name.toLowerCase().includes(searchVal));
+    // Combined Filtering (Search Text + Status Dropdown)
+    const filtered = services.filter(s => {
+        const matchesSearch = s.name.toLowerCase().includes(searchVal);
+        const matchesFilter = filterVal === 'All' || s.status === filterVal;
+        return matchesSearch && matchesFilter;
+    });
 
     if (filtered.length === 0) {
-        container.innerHTML = `<div style="flex: 1; text-align:center; color:#999; padding:40px;">No services found.</div>`;
+        container.innerHTML = `<div style="width: 100%; text-align:center; color:#999; padding:40px;">No services found matching your criteria.</div>`;
         return;
     }
 
@@ -55,7 +74,6 @@ function renderServices() {
         if (s.status === 'Hidden') badgeClass = 'badge-hidden';
 
         const displayPrice = parseFloat(s.price || 0).toFixed(2);
-        // Safely handle downpayment if it doesn't exist yet for old data
         const displayDP = parseFloat(s.downpayment || 0).toFixed(2);
 
         const card = document.createElement('div');
@@ -67,10 +85,10 @@ function renderServices() {
             <div class="card-price">₱${displayPrice}</div>
             
             <div class="card-dp-label" style="font-size:11px; color:#888; margin-bottom:10px; font-weight:bold;">
-                REQ. DP: <span style="color:var(--deep-navy);">₱${displayDP}</span>
+                REQ. DP: <span style="color:#0a0c6b;">₱${displayDP}</span>
             </div>
 
-            <div class="card-desc">${s.desc}</div>
+            <div class="card-desc" title="${s.desc}">${s.desc}</div>
             <div class="card-actions">
                 <button class="btn-card-action" onclick="openEditModal(${s.id})"><i class="fas fa-edit"></i> Edit</button>
                 <button class="btn-card-action btn-delete-card" onclick="deleteService(${s.id})"><i class="fas fa-trash"></i> Delete</button>
@@ -80,6 +98,7 @@ function renderServices() {
     });
 }
 
+// Used by both Search Input and Filter Dropdown
 function filterServices() { renderServices(); }
 
 // --- MODAL & FORM LOGIC ---
@@ -89,9 +108,9 @@ const form = document.getElementById('serviceForm');
 function openServiceModal() {
     form.reset();
     document.getElementById('serviceId').value = '';
-    document.getElementById('serviceDownpayment').value = ''; // Reset DP field
+    document.getElementById('serviceDownpayment').value = ''; 
     document.getElementById('modalTitle').innerText = 'Add New Service';
-    modal.style.display = 'flex';
+    modal.style.display = 'flex'; 
 }
 
 function closeServiceModal() {
@@ -99,14 +118,13 @@ function closeServiceModal() {
 }
 
 function openEditModal(id) {
-    const services = JSON.parse(localStorage.getItem('bleumServices'));
-    const s = services.find(x => x.id === id);
+    const services = JSON.parse(localStorage.getItem('bleumServices')) || [];
+    const s = services.find(x => x.id == id);
     if (!s) return;
 
     document.getElementById('serviceId').value = s.id;
     document.getElementById('serviceName').value = s.name;
     document.getElementById('servicePrice').value = s.price;
-    // Load saved DP or 0 if undefined
     document.getElementById('serviceDownpayment').value = s.downpayment || 0; 
     document.getElementById('serviceDesc').value = s.desc;
     document.getElementById('serviceIcon').value = s.icon;
@@ -126,10 +144,9 @@ form.addEventListener('submit', (e) => {
         id: id ? parseInt(id) : Date.now(),
         name: document.getElementById('serviceName').value,
         price: document.getElementById('servicePrice').value,
-        // Save the new Downpayment value
         downpayment: document.getElementById('serviceDownpayment').value || "0", 
         desc: document.getElementById('serviceDesc').value,
-        icon: document.getElementById('serviceIcon').value || 'fa-solid fa-sparkles',
+        icon: document.getElementById('serviceIcon').value || 'fa-solid fa-hand-sparkles',
         status: document.getElementById('serviceStatus').value
     };
 
@@ -150,7 +167,7 @@ async function deleteService(id) {
     const confirmed = await showCustomConfirm("Are you sure you want to delete this service?");
     if (confirmed) {
         let services = JSON.parse(localStorage.getItem('bleumServices')) || [];
-        services = services.filter(s => s.id !== id);
+        services = services.filter(s => s.id != id);
         localStorage.setItem('bleumServices', JSON.stringify(services));
         renderServices();
         showCustomAlert("Service deleted.");
@@ -161,18 +178,33 @@ function showCustomAlert(message) {
     const m = document.getElementById('customAlertModal');
     document.getElementById('alertMessage').innerText = message;
     m.style.display = 'flex';
-    document.getElementById('alertOkBtn').onclick = () => m.style.display = 'none';
-    document.getElementById('alertOkBtn').focus();
+    
+    const okBtn = document.getElementById('alertOkBtn');
+    const newOkBtn = okBtn.cloneNode(true);
+    okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+    
+    newOkBtn.onclick = () => m.style.display = 'none';
+    newOkBtn.focus();
 }
 
 function showCustomConfirm(message) {
     const m = document.getElementById('customConfirmModal');
     document.getElementById('confirmMessage').innerText = message;
     m.style.display = 'flex';
-    document.getElementById('confirmCancelBtn').focus();
+    
+    const cancelBtn = document.getElementById('confirmCancelBtn');
+    const okBtn = document.getElementById('confirmOkBtn');
+    
+    const newCancel = cancelBtn.cloneNode(true);
+    const newOk = okBtn.cloneNode(true);
+    cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
+    okBtn.parentNode.replaceChild(newOk, okBtn);
+
+    newCancel.focus();
+
     return new Promise(resolve => {
-        document.getElementById('confirmOkBtn').onclick = () => { m.style.display = 'none'; resolve(true); };
-        document.getElementById('confirmCancelBtn').onclick = () => { m.style.display = 'none'; resolve(false); };
+        newOk.onclick = () => { m.style.display = 'none'; resolve(true); };
+        newCancel.onclick = () => { m.style.display = 'none'; resolve(false); };
     });
 }
 

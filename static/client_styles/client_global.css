@@ -1,0 +1,412 @@
+/* =========================================
+   1. CORE VARIABLES & RESET (Aligned with Admin)
+   ========================================= */
+:root {
+    /* Brand Colors */
+    --bg-cream: #fffff0;
+    --deep-navy: #0a0c6b;
+    --accent-blue: #6c99e8;
+    --text-grey: #666;
+    --white: #ffffff;
+    --text-white: #ffffff; /* Retained for client backward compatibility */
+    --error-red: #d32f2f;
+    --success-green: #2e7d32;
+    --gold: #FFD700;
+    
+    /* Gradients matching Admin auth/dashboard */
+    --bg-gradient: radial-gradient(circle at 0% 0%, rgba(108, 153, 232, 0.5) 0%, transparent 45%),
+                   radial-gradient(circle at 100% 100%, rgba(108, 153, 232, 0.5) 0%, transparent 45%);
+    --gradient-btn: linear-gradient(135deg, #0a0c6b 0%, #1a1d85 100%);
+    
+    /* Typography */
+    --font-main: "Times New Roman", Times, serif;
+    
+    /* Global Dimensions (Aligned with Admin) */
+    --radius-card: 20px; 
+    --radius-btn: 50px;   
+    --input-height: 40px; 
+    --transition-speed: 0.4s;
+    --transition-smooth: 0.3s ease; 
+
+    /* Client Specific Shadows */
+    --shadow-soft: 0 10px 30px rgba(10, 12, 107, 0.05);
+    --shadow-hover: 0 15px 40px rgba(10, 12, 107, 0.1);
+}
+
+/* --- SCROLLBAR HIDDEN (Aligned with Admin) --- */
+::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; background: transparent; }
+html, body { scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
+
+* {
+    margin: 0; padding: 0;
+    box-sizing: border-box; 
+    font-family: var(--font-main);
+    outline: none;
+    -webkit-tap-highlight-color: transparent; 
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+    0% { transform: translateY(-20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+body {
+    background-color: var(--bg-cream);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--deep-navy);
+    min-height: 100vh;
+    font-size: 14px; 
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4 { font-weight: normal; }
+
+/* =========================================
+   2. NAVIGATION BAR (Client Top Nav - Admin Styled)
+   ========================================= */
+nav {
+    background: rgba(255, 255, 255, 0.3);
+    -webkit-backdrop-filter: blur(15px);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(10, 12, 107, 0.1); 
+    height: 80px;
+    padding: 0 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 30px rgba(10, 12, 107, 0.05);
+}
+
+.logo {
+    font-size: 20px; 
+    color: var(--deep-navy);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: bold;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5); 
+}
+
+.menu {
+    display: flex;
+    gap: 15px; 
+    align-items: center;
+}
+
+.menu-item {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: none; border: none; color: var(--deep-navy);
+    font-size: 13px; letter-spacing: 0.5px; cursor: pointer;
+    transition: color var(--transition-smooth); text-transform: uppercase; font-weight: bold;
+    padding: 10px 15px; border-radius: var(--radius-btn);
+}
+
+.menu-item:hover, .menu-item.active {
+    background: transparent;
+    color: var(--accent-blue) !important;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-left: 1px solid rgba(10, 12, 107, 0.1);
+    padding-left: 20px;
+    margin-left: 15px;
+}
+
+.user-avatar {
+    width: 35px; height: 35px;
+    background: var(--deep-navy); color: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+
+.btn-logout {
+    background: transparent; color: var(--deep-navy); border: 1px solid var(--deep-navy);
+    padding: 8px 15px; border-radius: var(--radius-btn); cursor: pointer;
+    font-size: 11px; font-weight: bold; text-transform: uppercase; 
+    transition: var(--transition-smooth); display: flex; align-items: center; gap: 8px;
+}
+
+.btn-logout:hover {
+    background: var(--deep-navy); color: var(--white);
+}
+
+/* =========================================
+   3. COMMON LAYOUT CONTAINERS
+   ========================================= */
+.view-section {
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 0 20px;
+    display: block;
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+.section-title-wrapper {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.section-title-wrapper h1 {
+    font-size: 32px; 
+    color: var(--deep-navy);
+    margin-bottom: 10px;
+    letter-spacing: 2px; 
+    text-transform: uppercase;
+    font-weight: normal;
+}
+
+.section-title-wrapper .sub-text {
+    font-size: 13px; 
+    color: var(--text-grey);
+    font-style: italic;
+}
+
+/* =========================================
+   4. COMMON FORMS & INPUTS (Aligned with Admin)
+   ========================================= */
+.input-group {
+    text-align: left;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--deep-navy); 
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.input-field {
+    width: 100%;
+    height: var(--input-height);
+    padding: 0 20px;
+    border: 1px solid #ccc; 
+    border-radius: 8px; 
+    background: var(--white);
+    font-size: 13px;
+    color: var(--deep-navy);
+    transition: var(--transition-smooth);
+    box-sizing: border-box;
+    font-family: var(--font-main);
+}
+
+.input-field:focus {
+    outline: none;
+    border-color: var(--deep-navy);
+    box-shadow: 0 4px 10px rgba(10, 12, 107, 0.1);
+}
+
+textarea.input-field {
+    resize: none;
+    height: 100px;
+    padding: 15px 20px; 
+    border-radius: 12px;
+}
+
+.file-upload {
+    background: rgba(249, 250, 255, 0.8);
+    padding: 25px;
+    border-radius: var(--radius-card); 
+    border: 2px dashed rgba(10, 12, 107, 0.15);
+    text-align: center;
+    margin: 20px 0;
+    width: 100%;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.file-upload:hover {
+    border-color: var(--accent-blue);
+    background: rgba(108, 153, 232, 0.05); 
+}
+
+.file-upload label {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--deep-navy);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+
+.file-upload label i {
+    font-size: 24px;
+    display: block;
+    margin-bottom: 10px;
+    color: var(--accent-blue);
+}
+
+/* =========================================
+   5. STANDARD MODALS & POPUPS (Aligned with Admin)
+   ========================================= */
+.popup-overlay, .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(10, 12, 107, 0.85); 
+    backdrop-filter: blur(5px);
+    display: none; justify-content: center; align-items: center; z-index: 1000;
+    padding: 20px;
+}
+
+.popup-overlay.active, .modal-overlay.active { display: flex !important; }
+
+#alertPopup, #confirmPopup { z-index: 10000 !important; } 
+
+.popup-box, .modal-box, .modal-content {
+    background: var(--white);
+    width: 450px;
+    max-width: 95%; /* Responsive normal size constraint */
+    padding: 30px; 
+    border-radius: var(--radius-card); 
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); 
+    border: 1px solid rgba(255,255,255,0.1);
+    animation: fadeIn 0.3s ease-in-out;
+    max-height: 90vh; 
+    overflow-y: auto; 
+    position: relative;
+    /* Added alignment guarantee for inner content */
+    display: flex;
+    flex-direction: column;
+}
+
+.popup-title {
+    font-size: 24px;
+    color: var(--deep-navy);
+    margin-bottom: 10px;
+    font-weight: normal; 
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.popup-msg {
+    font-size: 14px;
+    color: var(--text-grey);
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.popup-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center; /* Guaranteed button vertical alignment */
+    gap: 15px; /* Slightly improved gap for tap spacing */
+    flex-wrap: wrap; 
+    margin-top: auto; /* Pushes buttons to bottom if modal grows */
+}
+
+/* Button alignment to Admin .btn-primary / .btn-popup-cancel */
+.btn-popup {
+    height: var(--input-height);
+    padding: 0 25px;
+    border-radius: var(--radius-btn);
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    border: none;
+    letter-spacing: 1px;
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    text-align: center; /* Safety measure for text inside flex button */
+}
+
+.btn-confirm {
+    background: var(--deep-navy);
+    color: var(--white);
+    box-shadow: 0 10px 20px rgba(10, 12, 107, 0.2);
+}
+
+.btn-confirm:hover {
+    background: #1a1d85;
+    transform: translateY(-2px);
+    box-shadow: 0 15px 25px rgba(10, 12, 107, 0.3);
+}
+
+.btn-cancel-popup {
+    background: #eee;
+    color: #555;
+}
+
+.btn-cancel-popup:hover {
+    background: #e0e0e0;
+}
+
+/* =========================================
+   6. IMAGE EXPANSION MODALS (Aligned with Admin)
+   ========================================= */
+.image-modal-wrapper {
+    position: relative; 
+    /* Ensures wrapper dynamically fits image up to 90% screen width without exaggeration */
+    max-width: 90vw; 
+    display: flex; justify-content: center; align-items: center;
+    animation: fadeIn 0.3s ease;
+}
+
+#expandedImage {
+    max-width: 100%; 
+    max-height: 85vh; 
+    object-fit: contain; /* Prevents image distortion, matching size naturally */
+    border-radius: var(--radius-card); 
+    border: 3px solid white;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    display: block;
+}
+
+.download-btn {
+    position: absolute; bottom: 20px; right: 20px;
+    background: rgba(255, 255, 255, 0.9); color: var(--deep-navy);
+    border: 1px solid var(--deep-navy); padding: 8px 16px;
+    border-radius: 25px; font-size: 11px; font-weight: bold;
+    text-transform: uppercase; text-decoration: none;
+    backdrop-filter: blur(4px); transition: 0.3s; z-index: 10;
+    /* Alignment enforcement */
+    display: inline-flex; align-items: center; justify-content: center;
+}
+
+.download-btn:hover {
+    background: var(--deep-navy); color: white;
+}
+
+.close-modal-btn {
+    position: absolute; top: 20px; right: 20px; 
+    background: rgba(255,255,255,0.7); border: none;
+    color: var(--deep-navy); font-size: 24px; cursor: pointer; transition: 0.2s;
+    width: 35px; height: 35px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; z-index: 50;
+    padding: 0; /* Clear default button padding to guarantee perfect circle alignment */
+}
+
+.close-modal-btn:hover {
+    transform: rotate(90deg); 
+    color: var(--error-red); 
+    background: white;
+}
+
+@media (max-width: 768px) {
+    .close-modal-btn { top: 10px; right: 10px; }
+    .download-btn { bottom: 10px; right: 10px; } /* Ensures download button scales with mobile placement */
+}   

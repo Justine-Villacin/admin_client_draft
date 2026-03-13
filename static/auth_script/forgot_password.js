@@ -10,6 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const form3 = document.getElementById('newPasswordForm');
 
     const emailInput = document.getElementById('resetEmail');
+    const vFirstInput = document.getElementById('verifyFirstName');
+    const vLastInput = document.getElementById('verifyLastName');
+
     const codeInput = document.getElementById('resetCode');
     const newPassInput = document.getElementById('newPassword');
     const confirmPassInput = document.getElementById('confirmNewPassword');
@@ -22,26 +25,33 @@ document.addEventListener('DOMContentLoaded', () => {
     //  MOCK BACKEND (Password Reset)
     // ==========================================
     const MockBackend = {
-        async sendResetCode(email) {
+        async sendResetCode(email, fName, lName) {
             return new Promise((resolve, reject) => {
                 setTimeout(() => {
-                    // 1. Check Restricted Admins (Cannot reset via web)
                     const restrictedEmails = ["admin@bleumnails.com", "micah@bleumnails.com", "justine@bleumnails.com"];
                     if (restrictedEmails.includes(email)) {
                         reject("For security, Admin passwords cannot be reset here. Please contact IT Support.");
                         return;
                     }
 
-                    // 2. Check User Existence in LocalStorage
                     const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
                     const user = users.find(u => u.email === email);
 
                     if (!user) {
-                        reject("No account found with this email. Please check your spelling.");
+                        reject("No account found with this email.");
                     } else if (user.provider && user.provider !== 'Local') {
                         reject(`This account uses ${user.provider} Login. Please reset via ${user.provider}.`);
                     } else {
-                        // Generate Code
+                        const storedF = (user.firstName || "").toLowerCase();
+                        const storedL = (user.lastName || "").toLowerCase();
+                        const inputF = fName.toLowerCase();
+                        const inputL = lName.toLowerCase();
+
+                        if (storedF !== inputF || storedL !== inputL) {
+                            reject("Security Check Failed: The name provided does not match our records for this email.");
+                            return;
+                        }
+                        
                         const code = Math.floor(100000 + Math.random() * 900000);
                         resolve(code);
                     }
@@ -56,9 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const idx = users.findIndex(u => u.email === email);
                     
                     if (idx !== -1) {
-                        // Update the password in the array
                         users[idx].password = newPassword;
-                        // Save back to LocalStorage
                         localStorage.setItem('registeredUsers', JSON.stringify(users));
                         resolve(true);
                     } else {
@@ -76,23 +84,24 @@ document.addEventListener('DOMContentLoaded', () => {
         form1.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = emailInput.value.trim().toLowerCase();
+            const fName = vFirstInput.value.trim();
+            const lName = vLastInput.value.trim();
             
-            setLoading('sendCodeBtn', true, 'Sending...');
+            setLoading('sendCodeBtn', true, 'Verifying...');
 
             try {
-                const code = await MockBackend.sendResetCode(email);
+                const code = await MockBackend.sendResetCode(email, fName, lName);
                 generatedCode = String(code);
                 currentEmail = email;
 
-                // Show Simulation Alert
                 showCustomAlert(`SIMULATION: Verification Code sent to ${email}.\n\nCode: ${code}`, "Check Email", () => {
                     switchStep(step1, step2);
                 });
 
             } catch (error) {
-                showCustomAlert(error, "Request Failed");
+                showCustomAlert(error, "Verification Failed");
             } finally {
-                setLoading('sendCodeBtn', false, 'Send Code');
+                setLoading('sendCodeBtn', false, 'Verify & Send Code');
             }
         });
     }
@@ -107,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setLoading('verifyBtn', true, 'Verifying...');
 
-            setTimeout(() => { // Simulate verification delay
+            setTimeout(() => {
                 if (inputCode === generatedCode) {
                     showCustomAlert("Identity Verified.", "Success", () => {
                         switchStep(step2, step3);
@@ -121,7 +130,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('resendLink').addEventListener('click', (e) => {
             e.preventDefault();
-            // Simulate Resend
             generatedCode = String(Math.floor(100000 + Math.random() * 900000));
             showCustomAlert(`New code sent: ${generatedCode}`, "Resend");
         });
@@ -136,7 +144,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const pass = newPassInput.value;
             const confirm = confirmPassInput.value;
 
-            // Validation
             if (pass.length < 6) {
                 showCustomAlert("Password must be at least 6 characters.", "Weak Password");
                 return;
@@ -147,9 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             setLoading('resetBtn', true, 'Updating...');
-
             await MockBackend.updatePassword(currentEmail, pass);
-
             setLoading('resetBtn', false, 'Update Password');
 
             showCustomAlert("Password reset successful! Please login with your new password.", "Success", () => {
@@ -159,18 +164,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- UTILS ---
-
     function switchStep(hideEl, showEl) {
-        // Fade out
         hideEl.style.opacity = '0';
         setTimeout(() => {
             hideEl.style.display = 'none';
-            // Fade in
             showEl.style.display = 'block';
-            // Trigger reflow
             void showEl.offsetWidth; 
             showEl.style.opacity = '1';
-        }, 300); // Matches CSS transition time roughly
+        }, 300);
     }
 
     function setLoading(btnId, isLoading, text) {
@@ -181,7 +182,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Toggle Visibility Logic
     function setupToggle(inputId, iconId) {
         const input = document.getElementById(inputId);
         const icon = document.getElementById(iconId);
@@ -197,21 +197,140 @@ document.addEventListener('DOMContentLoaded', () => {
     setupToggle('newPassword', 'toggleNewPass');
     setupToggle('confirmNewPassword', 'toggleConfirmPass');
 
-    // Modal Alert
-    function showCustomAlert(message, title, callback) {
+    // --- KEYBOARD ACCESSIBILITY HANDLER FOR MODALS ---
+    let currentOkBtn = null;
+    let currentConfirmBtn = null;
+    let currentCancelBtn = null;
+
+    function setupAlertKeys(okBtn) {
+        currentOkBtn = okBtn;
+        document.removeEventListener('keydown', handleModalKeys);
+        document.addEventListener('keydown', handleModalKeys);
+    }
+
+    function setupPromptKeys(confirmBtn, cancelBtn) {
+        currentConfirmBtn = confirmBtn;
+        currentCancelBtn = cancelBtn;
+        document.removeEventListener('keydown', handleModalKeys);
+        document.addEventListener('keydown', handleModalKeys);
+    }
+
+    function cleanupModalKeys() {
+        document.removeEventListener('keydown', handleModalKeys);
+        currentOkBtn = null;
+        currentConfirmBtn = null;
+        currentCancelBtn = null;
+    }
+
+    function handleModalKeys(e) {
+        const alertModal = document.getElementById('customAlertModal');
+        const promptModal = document.getElementById('customPromptModal');
+        
+        const isAlertActive = alertModal && alertModal.style.display === 'flex';
+        const isPromptActive = promptModal && promptModal.style.display === 'flex';
+
+        if (!isAlertActive && !isPromptActive) return;
+
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (isAlertActive && currentOkBtn) currentOkBtn.click();
+            else if (isPromptActive && currentConfirmBtn) currentConfirmBtn.click();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            if (isAlertActive && currentOkBtn) currentOkBtn.click();
+            else if (isPromptActive && currentCancelBtn) currentCancelBtn.click();
+        }
+    }
+
+    // --- STANDARDIZED MODAL UTILS ---
+    function showCustomAlert(message, title = "Notification", callback = null, autoRedirect = false) {
         const modal = document.getElementById('customAlertModal');
-        document.getElementById('alertMessage').textContent = message;
-        document.getElementById('alertTitle').textContent = title;
+        if (!modal) return;
+        
+        const btnContainer = document.getElementById('alertButtonContainer'); 
+        const msgEl = document.getElementById('alertMessage');
+        const titleEl = document.getElementById('alertTitle');
+        
+        if(msgEl) msgEl.textContent = message;
+        if(titleEl) titleEl.textContent = title;
+        
         modal.style.display = 'flex';
         
-        const okBtn = document.getElementById('alertOkBtn');
-        const newBtn = okBtn.cloneNode(true);
-        okBtn.parentNode.replaceChild(newBtn, okBtn);
-        newBtn.focus();
+        if (autoRedirect) {
+            if(btnContainer) btnContainer.style.display = 'none';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                cleanupModalKeys();
+                if (callback) callback();
+            }, 1500);
+        } else {
+            if(btnContainer) btnContainer.style.display = 'block';
+            const okBtn = document.getElementById('alertOkBtn');
+            if (okBtn) {
+                const newBtn = okBtn.cloneNode(true);
+                okBtn.parentNode.replaceChild(newBtn, okBtn);
+                newBtn.focus();
 
-        newBtn.addEventListener('click', () => {
-            modal.style.display = 'none';
-            if (callback) callback();
+                setupAlertKeys(newBtn); // Bind keys
+
+                newBtn.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                    cleanupModalKeys(); // Unbind keys
+                    if (callback) callback();
+                });
+            } else {
+                modal.onclick = () => {
+                    modal.style.display = 'none';
+                    cleanupModalKeys();
+                    if (callback) callback();
+                };
+            }
+        }
+    }
+
+    function showCustomPrompt(title, defaultValue = "", inputType = "text") {
+        return new Promise((resolve) => {
+            const modal = document.getElementById('customPromptModal');
+            if (!modal) { resolve(null); return; }
+            
+            const input = document.getElementById('promptInput');
+            const confirmBtn = document.getElementById('promptConfirmBtn');
+            const cancelBtn = document.getElementById('promptCancelBtn');
+            const titleEl = document.getElementById('promptTitle');
+            
+            if(titleEl) titleEl.textContent = title;
+            if(input) {
+                input.value = defaultValue;
+                input.type = inputType;
+            }
+            
+            modal.style.display = 'flex';
+            if(input) input.focus();
+
+            if (confirmBtn && cancelBtn) {
+                const newConfirm = confirmBtn.cloneNode(true);
+                const newCancel = cancelBtn.cloneNode(true);
+                confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
+                cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
+
+                setupPromptKeys(newConfirm, newCancel); // Bind keys
+
+                const cleanup = () => { 
+                    modal.style.display = 'none'; 
+                    cleanupModalKeys(); // Unbind keys
+                };
+
+                newConfirm.addEventListener('click', () => {
+                    if(input && input.value.trim() === "") return;
+                    cleanup();
+                    resolve(input ? input.value.trim() : null);
+                });
+
+                newCancel.addEventListener('click', () => {
+                    cleanup();
+                    resolve(null);
+                });
+            }
         });
     }
 });

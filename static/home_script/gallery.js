@@ -5,23 +5,25 @@ function updateSlider(val) {
     const lblAfter = document.getElementById('labelAfter');
     const lblBefore = document.getElementById('labelBefore');
 
-    overlay.style.width = val + "%";
-    handle.style.left = val + "%";
+    if(overlay && handle) {
+        overlay.style.width = val + "%";
+        handle.style.left = val + "%";
 
-    if (val < 15) {
-        lblBefore.style.opacity = "0";
-        lblBefore.style.transform = "translateY(10px)";
-    } else {
-        lblBefore.style.opacity = "1";
-        lblBefore.style.transform = "translateY(0)";
-    }
+        if (val < 15) {
+            lblBefore.style.opacity = "0";
+            lblBefore.style.transform = "translateY(10px)";
+        } else {
+            lblBefore.style.opacity = "1";
+            lblBefore.style.transform = "translateY(0)";
+        }
 
-    if (val > 85) {
-        lblAfter.style.opacity = "0";
-        lblAfter.style.transform = "translateY(10px)";
-    } else {
-        lblAfter.style.opacity = "1";
-        lblAfter.style.transform = "translateY(0)";
+        if (val > 85) {
+            lblAfter.style.opacity = "0";
+            lblAfter.style.transform = "translateY(10px)";
+        } else {
+            lblAfter.style.opacity = "1";
+            lblAfter.style.transform = "translateY(0)";
+        }
     }
 }
 
@@ -45,20 +47,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const galleryGrid = document.getElementById('galleryGrid');
     if (!galleryGrid) return;
 
-    const adminUploads = JSON.parse(localStorage.getItem('siteGallery')) || [];
+    // Fetch from local storage safely
+    let adminUploads = [];
+    try {
+        adminUploads = JSON.parse(localStorage.getItem('siteGallery')) || [];
+    } catch (e) {
+        console.error("Error loading gallery data:", e);
+        adminUploads = [];
+    }
 
-    const formattedAdminUploads = adminUploads.map(img => ({
-        id: img.id,
-        title: img.title || "Custom Design",
-        image: img.src,
-        service: img.service || "N/A",
-        started: img.started || "N/A",
-        duration: img.duration || "N/A",
-        longevity: img.longevity || "N/A",
-        artist: img.artist || "Micah"
-    }));
-
-    if (formattedAdminUploads.length === 0) {
+    if (!Array.isArray(adminUploads) || adminUploads.length === 0) {
         galleryGrid.innerHTML = `
             <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
                 <p style="color: #999; font-style: italic; font-size: 16px;">
@@ -67,10 +65,25 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>`;
     } else {
         galleryGrid.innerHTML = '';
+        
+        // Map data ensuring fallbacks for missing fields
+        const formattedAdminUploads = adminUploads.map(img => ({
+            id: img.id,
+            title: img.title || "Custom Design",
+            image: img.src,
+            service: img.service || "Soft Gel Extensions", 
+            started: img.started || "N/A",
+            duration: img.duration || "N/A",
+            longevity: img.longevity || "N/A",
+            artist: img.artist || "Micah"
+        }));
+
         formattedAdminUploads.forEach(item => {
             const card = document.createElement('div');
             card.className = 'gallery-card';
-            card.onclick = () => openModal(item);
+            
+            // Assign onclick this way to pass the item data cleanly
+            card.onclick = function() { openModal(item); };
             
             card.innerHTML = `
                 <div class="gallery-img-wrapper">
@@ -91,44 +104,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 // --- 3. Modal Logic & Booking Redirect ---
-const modal = document.getElementById('galleryModal');
-
 function openModal(item) {
+    const modal = document.getElementById('galleryModal');
     if (!modal) return;
     
-    document.getElementById('modalImage').src = item.image;
-    document.getElementById('modalTitle').innerText = item.title;
-    document.getElementById('modalService').innerText = item.service;
-    document.getElementById('modalStarted').innerText = item.started;
-    document.getElementById('modalDuration').innerText = item.duration;
-    document.getElementById('modalLongevity').innerText = item.longevity;
-    document.getElementById('modalArtist').innerText = item.artist;
+    // Populate modal fields safely
+    const imgEl = document.getElementById('modalImage');
+    if (imgEl) imgEl.src = item.image;
     
-    // NEW: Pass data to the Booking button
-    document.getElementById('bookThisLookBtn').onclick = () => {
-        sessionStorage.setItem('pendingBookingService', item.service);
-        sessionStorage.setItem('pendingBookingImage', item.image); // Save the image!
+    const titleEl = document.getElementById('modalTitle');
+    if (titleEl) titleEl.innerText = item.title;
+    
+    const serviceEl = document.getElementById('modalService');
+    if (serviceEl) serviceEl.innerText = item.service;
+    
+    const startedEl = document.getElementById('modalStarted');
+    if (startedEl) startedEl.innerText = item.started;
+    
+    const durationEl = document.getElementById('modalDuration');
+    if (durationEl) durationEl.innerText = item.duration;
+    
+    const longevityEl = document.getElementById('modalLongevity');
+    if (longevityEl) longevityEl.innerText = item.longevity;
+    
+    const artistEl = document.getElementById('modalArtist');
+    if (artistEl) artistEl.innerText = item.artist;
+    
+    // --- UPDATED BOOKING LOGIC ---
+
+    const bookBtn = document.getElementById('bookThisLookBtn');
+
+    if (bookBtn) {
+        // Clone to remove old event listeners
+        const newBtn = bookBtn.cloneNode(true);
+        bookBtn.parentNode.replaceChild(newBtn, bookBtn);
         
-        const currentUser = sessionStorage.getItem('currentUser');
-        if (currentUser) {
-            window.location.href = '../client/client_dashboard.html';
-        } else {
-            window.location.href = '../auth/login.html';
-        }
-    };
+        newBtn.onclick = () => {
+            // 1. Save Service, Image, and Title to session
+            sessionStorage.setItem('pendingBookingService', item.service);
+            sessionStorage.setItem('pendingBookingImage', item.image); 
+            sessionStorage.setItem('pendingBookingTitle', item.title);
+
+            // 2. Force redirect to login page
+            // Users must authenticate before seeing the client_dashboard
+            window.location.href = '../../templates/auth/login.html';
+        };
+    }
 
     modal.style.display = 'flex';
 }
 
 function closeModal() {
+    const modal = document.getElementById('galleryModal');
     if (modal) modal.style.display = 'none';
 }
 
-window.onclick = function(event) {
-    if (event.target == modal) {
+// Close when clicking outside the modal content
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('galleryModal');
+    // Ensure we only close if the target is exactly the modal overlay
+    if (modal && event.target === modal) {
         closeModal();
     }
-}
+});
 
 // --- 4. Mobile Menu ---
 const hamburgerBtn = document.getElementById('hamburgerBtn');

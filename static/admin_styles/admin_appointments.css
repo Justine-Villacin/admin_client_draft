@@ -3,57 +3,13 @@
    ========================================= */
 
 /* --- CONTROLS --- */
-.controls-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-    gap: 15px;
-}
-
 .search-box {
-    position: relative;
     width: 350px;
-}
-
-.search-box input {
-    width: 100%;
-    padding: 12px 20px 12px 45px;
-    border-radius: 50px; /* Pill Shape */
-    border: 1px solid #ccc;
-    font-size: 13px;
-    outline: none;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
-    transition: 0.3s;
-}
-
-.search-box input:focus {
-    border-color: var(--accent-blue);
-    box-shadow: 0 4px 15px rgba(108, 153, 232, 0.15);
-}
-
-.search-box i {
-    position: absolute;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #999;
 }
 
 .filter-group {
     display: flex;
     gap: 10px;
-}
-
-.filter-group select {
-    padding: 10px 20px;
-    border-radius: 50px;
-    border: 1px solid #ccc;
-    background: white;
-    cursor: pointer;
-    font-size: 13px;
-    outline: none;
-    color: var(--deep-navy);
 }
 
 .btn-refresh {
@@ -64,152 +20,144 @@
     background: white;
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     cursor: pointer;
-    color: var(--deep-navy);
+    color: #0a0c6b;
     transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-.btn-refresh:hover { transform: rotate(180deg); color: var(--accent-blue); }
+.btn-refresh:hover { transform: rotate(180deg); color: #4facfe; }
+
+/* --- TABLE CONTAINER & SCROLL --- */
+.white-panel {
+    overflow-x: auto; 
+}
 
 /* --- TABLE STYLES --- */
-.white-panel {
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.03);
-}
-
 .records-table {
-    width: 100%;
-    border-collapse: collapse;
+    table-layout: fixed; 
+    min-width: 1050px; /* INCREASED from 900px to guarantee breathing room */
 }
 
-.records-table th {
-    text-align: left;
-    padding: 15px 10px;
-    font-size: 11px;
-    text-transform: uppercase;
-    color: #888;
-    border-bottom: 2px solid #f0f0f0;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-}
+/* Redistributed Column Widths to prevent overlapping */
+.records-table th:nth-child(1) { width: 13%; } /* Date */
+.records-table th:nth-child(2) { width: 15%; } /* Client */
+.records-table th:nth-child(3) { width: 14%; } /* Service */
+.records-table th:nth-child(4) { width: 21%; } /* Notes */
+.records-table th:nth-child(5) { width: 6%;  text-align: center; } /* Design */
+.records-table th:nth-child(6) { width: 13%; text-align: center; } /* Status (Widened) */
+.records-table th:nth-child(7) { width: 18%; text-align: center; } /* Actions (Widened) */
 
 .records-table td {
-    padding: 18px 10px;
-    border-bottom: 1px solid #f8f8f8;
-    vertical-align: middle;
-    color: #444;
-    font-size: 13px;
+    vertical-align: top; 
+    white-space: normal; 
+    overflow-wrap: break-word; 
+    word-wrap: break-word;
 }
 
+/* Specific Cell Styling */
 .client-name {
     font-weight: bold;
-    color: var(--deep-navy);
+    color: #0a0c6b;
     display: block;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
+    line-height: 1.3;
 }
 
 .client-sub {
     font-size: 11px;
     color: #888;
+    display: block;
+    margin-top: 2px;
 }
 
 .service-badge {
     background: #f8fbff;
-    color: var(--accent-blue);
-    padding: 5px 10px;
+    color: #4facfe;
+    padding: 4px 8px;
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
+    display: inline-block;
+    line-height: 1.4;
 }
 
 .notes-text {
     font-style: italic;
-    color: #777;
-    max-width: 200px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    cursor: pointer;
-}
-.notes-text:hover { color: var(--accent-blue); text-decoration: underline; }
-
-/* --- STATUS BADGES --- */
-.status-badge {
-    font-size: 10px;
-    font-weight: bold;
-    padding: 5px 12px;
-    border-radius: 20px;
-    text-transform: uppercase;
-    display: inline-block;
+    color: #666;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
-.st-pending { background: #fff8e1; color: #f57f17; }
-.st-completed { background: #e8f5e9; color: #2e7d32; }
-.st-cancelled { background: #ffebee; color: #c62828; }
+.records-table td:nth-child(5), 
+.records-table td:nth-child(6) {
+    text-align: center;
+}
 
-/* --- ACTION BUTTONS --- */
+
+/* =========================================
+   NEW: FIXED ACTION BUTTON STYLES 
+   ========================================= */
+
 .action-btn-group {
     display: flex;
-    justify-content: flex-end;
-    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 6px; 
+    flex-wrap: nowrap; 
 }
 
-.act-btn {
-    border: 1px solid #eee;
-    background: white;
+/* Base button style for all action buttons */
+.btn-approve, 
+.btn-deny, 
+.btn-cancel-appt, 
+.btn-complete, 
+.btn-delete,
+.act-btn.btn-note {
     width: 32px;
     height: 32px;
-    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border: none;
+    border-radius: 6px;
     cursor: pointer;
-    transition: 0.2s;
-    color: #666;
+    color: white;
+    font-size: 14px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    flex-shrink: 0; 
 }
 
-.btn-done:hover { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
-.btn-note:hover { background: #e3f2fd; color: #1565c0; border-color: #90caf9; }
-.btn-cancel:hover { background: #ffebee; color: #c62828; border-color: #ef9a9a; }
-.btn-delete:hover { background: #222; color: #fff; border-color: #000; }
+/* Hover Effects */
+.action-btn-group button:hover,
+.act-btn.btn-note:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+/* Specific Semantic Colors */
+.btn-approve { background-color: #2196F3; } 
+.btn-deny { background-color: #FF9800; } 
+.btn-cancel-appt { background-color: #f44336; } 
+.btn-complete { background-color: #4CAF50; } 
+.btn-delete { background-color: #9e9e9e; } 
+
+/* Override for the Design Note button to make it look clickable but subtle */
+.act-btn.btn-note {
+    background-color: transparent;
+    color: #2196F3;
+    border: 1px solid transparent;
+}
+.act-btn.btn-note:hover {
+    background-color: #e3f2fd;
+    border-color: #90caf9;
+}
 
 /* --- EMPTY STATE --- */
 .empty-state {
     text-align: center;
-    padding: 50px;
+    padding: 60px 20px;
     color: #ccc;
     display: none;
 }
 .empty-state i { font-size: 40px; margin-bottom: 15px; }
-
-/* --- MODAL --- */
-.modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(10, 12, 107, 0.4);
-    z-index: 2000;
-    justify-content: center;
-    align-items: center;
-}
-.modal-box {
-    background: white;
-    padding: 30px;
-    width: 400px;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-}
-.modal-box h3 { margin-top: 0; color: var(--deep-navy); }
-textarea {
-    width: 100%;
-    height: 100px;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    margin: 15px 0;
-    font-family: inherit;
-    resize: none;
-}
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.btn-confirm { background: var(--deep-navy); color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; }
-.btn-cancel { background: white; border: 1px solid #ddd; padding: 8px 16px; border-radius: 6px; cursor: pointer; }

@@ -1,7 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     const signupForm = document.getElementById('signupForm');
-    const nameInput = document.getElementById('fullName');
+    const firstNameInput = document.getElementById('firstName');
+    const lastNameInput = document.getElementById('lastName');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
     const confirmInput = document.getElementById('confirmPassword');
@@ -13,11 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     const MockBackend = {
         async checkEmailExists(email) {
-            // 1. Check LocalStorage
             const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
             const inStorage = users.some(u => u.email === email);
 
-            // 2. Check Hardcoded Admins (To prevent registering as an admin email)
             const restrictedEmails = [
                 "admin@bleumnails.com", 
                 "micah@bleumnails.com", 
@@ -48,12 +47,12 @@ document.addEventListener('DOMContentLoaded', () => {
         signupForm.addEventListener('submit', async function (e) {
             e.preventDefault();
             
-            const name = nameInput.value.trim();
+            const firstName = firstNameInput.value.trim();
+            const lastName = lastNameInput.value.trim();
             const email = emailInput.value.trim().toLowerCase();
             const password = passwordInput.value.trim();
             const confirm = confirmInput.value.trim();
 
-            // --- VALIDATION ---
             if (!isValidEmail(email)) {
                 showCustomAlert("Please enter a valid email address.", "Invalid Email");
                 return;
@@ -71,7 +70,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setLoading(true);
 
-            // Check Existence
             const exists = await MockBackend.checkEmailExists(email);
             if (exists) {
                 setLoading(false);
@@ -81,7 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Verify Email (Simulated)
             const code = Math.floor(100000 + Math.random() * 900000);
             setLoading(false); 
             
@@ -92,11 +89,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     setLoading(true);
                     
                     const newUser = {
-                        fullName: name,
+                        firstName: firstName,
+                        lastName: lastName,
+                        fullName: `${firstName} ${lastName}`, 
                         email: email,
                         password: password,
                         provider: 'Local',
-                        role: 'client', // FORCE ROLE TO CLIENT
+                        role: 'client',
                         dateJoined: new Date().toISOString()
                     };
 
@@ -133,6 +132,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 } else {
                     const newUser = {
+                        firstName: "Google",
+                        lastName: "User",
                         fullName: "Google User",
                         email: emailFixed,
                         provider: 'Google',
@@ -179,57 +180,140 @@ document.addEventListener('DOMContentLoaded', () => {
     setupToggle('password', 'togglePassword');
     setupToggle('confirmPassword', 'toggleConfirmPassword');
 
-    // --- MODAL UTILS ---
-    function showCustomAlert(message, title, callback) {
-        const modal = document.getElementById('customAlertModal');
-        document.getElementById('alertMessage').textContent = message;
-        document.getElementById('alertTitle').textContent = title;
-        modal.style.display = 'flex';
-        
-        const okBtn = document.getElementById('alertOkBtn');
-        const newBtn = okBtn.cloneNode(true);
-        okBtn.parentNode.replaceChild(newBtn, okBtn);
-        newBtn.focus();
+    // --- KEYBOARD ACCESSIBILITY HANDLER FOR MODALS ---
+    let currentOkBtn = null;
+    let currentConfirmBtn = null;
+    let currentCancelBtn = null;
 
-        newBtn.addEventListener('click', () => {
-            modal.style.display = 'none';
-            if (callback) callback();
-        });
+    function setupAlertKeys(okBtn) {
+        currentOkBtn = okBtn;
+        document.removeEventListener('keydown', handleModalKeys);
+        document.addEventListener('keydown', handleModalKeys);
     }
 
-function showCustomPrompt(title, defaultValue = "", inputType = "text") {
-    return new Promise((resolve) => {
-        const modal = document.getElementById('customPromptModal');
-        const input = document.getElementById('promptInput');
-        const confirmBtn = document.getElementById('promptConfirmBtn');
-        const cancelBtn = document.getElementById('promptCancelBtn');
-        const titleEl = document.getElementById('promptTitle');
+    function setupPromptKeys(confirmBtn, cancelBtn) {
+        currentConfirmBtn = confirmBtn;
+        currentCancelBtn = cancelBtn;
+        document.removeEventListener('keydown', handleModalKeys);
+        document.addEventListener('keydown', handleModalKeys);
+    }
+
+    function cleanupModalKeys() {
+        document.removeEventListener('keydown', handleModalKeys);
+        currentOkBtn = null;
+        currentConfirmBtn = null;
+        currentCancelBtn = null;
+    }
+
+    function handleModalKeys(e) {
+        const alertModal = document.getElementById('customAlertModal');
+        const promptModal = document.getElementById('customPromptModal');
         
-        titleEl.textContent = title;
-        input.value = defaultValue;
-        input.type = inputType;
+        const isAlertActive = alertModal && alertModal.style.display === 'flex';
+        const isPromptActive = promptModal && promptModal.style.display === 'flex';
+
+        if (!isAlertActive && !isPromptActive) return;
+
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (isAlertActive && currentOkBtn) currentOkBtn.click();
+            else if (isPromptActive && currentConfirmBtn) currentConfirmBtn.click();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            if (isAlertActive && currentOkBtn) currentOkBtn.click();
+            else if (isPromptActive && currentCancelBtn) currentCancelBtn.click();
+        }
+    }
+
+    // --- STANDARDIZED MODAL UTILS ---
+    function showCustomAlert(message, title = "Notification", callback = null, autoRedirect = false) {
+        const modal = document.getElementById('customAlertModal');
+        if (!modal) return;
+        
+        const btnContainer = document.getElementById('alertButtonContainer'); 
+        const msgEl = document.getElementById('alertMessage');
+        const titleEl = document.getElementById('alertTitle');
+        
+        if(msgEl) msgEl.textContent = message;
+        if(titleEl) titleEl.textContent = title;
         
         modal.style.display = 'flex';
-        input.focus();
+        
+        if (autoRedirect) {
+            if(btnContainer) btnContainer.style.display = 'none';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                cleanupModalKeys();
+                if (callback) callback();
+            }, 1500);
+        } else {
+            if(btnContainer) btnContainer.style.display = 'block';
+            const okBtn = document.getElementById('alertOkBtn');
+            if (okBtn) {
+                const newBtn = okBtn.cloneNode(true);
+                okBtn.parentNode.replaceChild(newBtn, okBtn);
+                newBtn.focus();
 
-        // Clone buttons to remove old event listeners
-        const newConfirm = confirmBtn.cloneNode(true);
-        const newCancel = cancelBtn.cloneNode(true);
-        confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
-        cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
+                setupAlertKeys(newBtn); // Bind keys
 
-        const cleanup = () => { modal.style.display = 'none'; };
+                newBtn.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                    cleanupModalKeys(); // Unbind keys
+                    if (callback) callback();
+                });
+            } else {
+                modal.onclick = () => {
+                    modal.style.display = 'none';
+                    cleanupModalKeys();
+                    if (callback) callback();
+                };
+            }
+        }
+    }
 
-        newConfirm.addEventListener('click', () => {
-            if(input.value.trim() === "") return;
-            cleanup();
-            resolve(input.value.trim());
+    function showCustomPrompt(title, defaultValue = "", inputType = "text") {
+        return new Promise((resolve) => {
+            const modal = document.getElementById('customPromptModal');
+            if (!modal) { resolve(null); return; }
+            
+            const input = document.getElementById('promptInput');
+            const confirmBtn = document.getElementById('promptConfirmBtn');
+            const cancelBtn = document.getElementById('promptCancelBtn');
+            const titleEl = document.getElementById('promptTitle');
+            
+            if(titleEl) titleEl.textContent = title;
+            if(input) {
+                input.value = defaultValue;
+                input.type = inputType;
+            }
+            
+            modal.style.display = 'flex';
+            if(input) input.focus();
+
+            if (confirmBtn && cancelBtn) {
+                const newConfirm = confirmBtn.cloneNode(true);
+                const newCancel = cancelBtn.cloneNode(true);
+                confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
+                cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
+
+                setupPromptKeys(newConfirm, newCancel); // Bind keys
+
+                const cleanup = () => { 
+                    modal.style.display = 'none'; 
+                    cleanupModalKeys(); // Unbind keys
+                };
+
+                newConfirm.addEventListener('click', () => {
+                    if(input && input.value.trim() === "") return;
+                    cleanup();
+                    resolve(input ? input.value.trim() : null);
+                });
+
+                newCancel.addEventListener('click', () => {
+                    cleanup();
+                    resolve(null);
+                });
+            }
         });
-
-        newCancel.addEventListener('click', () => {
-            cleanup();
-            resolve(null);
-        });
-    });
-}
+    }
 });

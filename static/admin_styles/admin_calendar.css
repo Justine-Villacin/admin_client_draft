@@ -230,22 +230,6 @@ button:disabled,
     pointer-events: none;
 }
 
-/* Input & Select Styles */
-.styled-input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-family: var(--font-main);
-    outline: none;
-    transition: 0.3s;
-    background-color: #fff;
-    font-size: 13px;
-}
-.styled-input:focus {
-    border-color: var(--deep-navy);
-}
-
 /* Block/Unblock Button Styling */
 .btn-block-all {
     flex: 1;

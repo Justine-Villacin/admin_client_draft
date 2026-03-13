@@ -1,32 +1,90 @@
+// ==========================================
+// 1. INSTANT SIDEBAR STATE (Fixes the flash bug)
+// ==========================================
+(function applySidebarState() {
+    const sidebar = document.getElementById("sidebar");
+    const mainContent = document.querySelector(".main-content");
+    const state = localStorage.getItem("sidebarState");
+    
+    if (sidebar) {
+        // Step 1: Instantly disable animations on load to prevent the "flash"
+        sidebar.style.transition = 'none';
+        if (mainContent) mainContent.style.transition = 'none';
+        
+        // Step 2: Apply the saved state
+        if (state === "collapsed") {
+            sidebar.classList.add("collapsed");
+        } else {
+            sidebar.classList.remove("collapsed");
+        }
+        
+        // Step 3: Force the browser to register the change instantly
+        void sidebar.offsetWidth; 
+        
+        // Step 4: Turn animations back on after the page has safely loaded
+        setTimeout(() => {
+            sidebar.style.transition = '';
+            if (mainContent) mainContent.style.transition = '';
+        }, 50);
+    }
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Initialize Date
+
+    // ==========================================
+    // 2. SIDEBAR HAMBURGER TOGGLE LOGIC
+    // ==========================================
+    const desktopHamburger = document.querySelector(".hamburger-sidebar");
+    const sidebar = document.getElementById("sidebar");
+
+    if (desktopHamburger && sidebar) {
+        // Prevent accidental double-firing from old HTML code
+        desktopHamburger.removeAttribute("onclick");
+
+        desktopHamburger.addEventListener("click", function(e) {
+            e.preventDefault();
+            sidebar.classList.toggle("collapsed");
+            
+            // Save the state to memory
+            if (sidebar.classList.contains("collapsed")) {
+                localStorage.setItem("sidebarState", "collapsed");
+            } else {
+                localStorage.setItem("sidebarState", "expanded");
+            }
+        });
+    }
+
+    // ==========================================
+    // 3. INITIALIZE DATE
+    // ==========================================
     const dateEl = document.getElementById('headerDate');
     if(dateEl) {
         const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         dateEl.innerText = new Date().toLocaleDateString('en-US', options);
     }
     
-    // 2. Active Link Highlight (Bug Fix for multiple highlights)
+    // ==========================================
+    // 4. ACTIVE LINK HIGHLIGHT
+    // ==========================================
     const currentPage = window.location.pathname.split("/").pop() || 'admin_dashboard.html';
     const navLinks = document.querySelectorAll('.nav-links a');
 
-    // Force remove ALL active classes first to clean up any HTML copy-paste errors
     navLinks.forEach(link => link.classList.remove('active'));
 
-    // Apply active only to the correct page
     navLinks.forEach(link => {
         if(link.getAttribute('href') === currentPage) {
             link.classList.add('active');
         }
 
-        // Instant UI feedback on click (prevents multiple highlights while loading)
         link.addEventListener('click', function() {
             navLinks.forEach(l => l.classList.remove('active'));
             this.classList.add('active');
         });
     });
 
-    // 3. Inject Popup HTML if not present
+    // ==========================================
+    // 5. INJECT POPUP HTML
+    // ==========================================
     injectPopupHTML();
 });
 
@@ -34,13 +92,15 @@ document.addEventListener('DOMContentLoaded', () => {
 function getBookings() { return JSON.parse(localStorage.getItem('allBookings')) || []; }
 function saveBookings(data) { localStorage.setItem('allBookings', JSON.stringify(data)); }
 
-// --- LOGOUT FUNCTION (Uses Popup) ---
+// --- LOGOUT FUNCTION ---
 function logoutRequest() {
     showConfirm(
         "Sign Out", 
         "Are you sure you want to log out of the admin dashboard?", 
         () => {
-            window.location.href = "../auth/login.html";
+            showRedirectAlert("Logging Out", "Redirecting to login...", () => {
+                window.location.href = "../auth/login.html";
+            });
         }
     );
 }
@@ -110,10 +170,22 @@ function showAlert(title, message, onOk) {
     okBtn.focus();
 }
 
-function closePopup() {
+function showRedirectAlert(title, message, callback) {
     const overlay = document.getElementById('customPopup');
-    overlay.classList.remove('active');
-    document.removeEventListener('keydown', handleKeyEvents);
+    const titleEl = document.getElementById('popupTitle');
+    const msgEl = document.getElementById('popupMessage');
+    const actionsEl = document.getElementById('popupActions');
+
+    titleEl.innerText = title;
+    msgEl.innerText = message;
+    actionsEl.innerHTML = ''; 
+
+    overlay.classList.add('active');
+
+    setTimeout(() => {
+        closePopup();
+        if (callback) callback();
+    }, 1500);
 }
 
 // --- KEYBOARD ACCESSIBILITY HANDLER ---
@@ -123,24 +195,43 @@ let currentCancelBtn = null;
 function setupPopupKeys(confirmBtn, cancelBtn) {
     currentConfirmBtn = confirmBtn;
     currentCancelBtn = cancelBtn;
+    
+    // Remove old listener if it exists to prevent multiple firings
+    document.removeEventListener('keydown', handleKeyEvents);
     document.addEventListener('keydown', handleKeyEvents);
 }
 
 function handleKeyEvents(e) {
     const overlay = document.getElementById('customPopup');
-    if (!overlay.classList.contains('active')) return;
+    
+    // Only process if the popup is actually active
+    if (!overlay || !overlay.classList.contains('active')) return;
 
     if (e.key === 'Enter') {
-        e.preventDefault();
-        if(currentConfirmBtn) currentConfirmBtn.click();
+        e.preventDefault(); // Prevent default form submission or scrolling
+        if (currentConfirmBtn) {
+            currentConfirmBtn.click();
+        }
     } 
     else if (e.key === 'Escape') {
         e.preventDefault();
-        if(currentCancelBtn) {
+        if (currentCancelBtn) {
             currentCancelBtn.click();
-        } else if(currentConfirmBtn) {
+        } else if (currentConfirmBtn) {
+            // If it's just an OK alert, Escape should also close it
             currentConfirmBtn.click();
         }
     }
 }
 
+function closePopup() {
+    const overlay = document.getElementById('customPopup');
+    if(overlay) overlay.classList.remove('active');
+    
+    // Detach the key listener when the popup closes
+    document.removeEventListener('keydown', handleKeyEvents);
+    
+    // Clear references
+    currentConfirmBtn = null;
+    currentCancelBtn = null;
+}

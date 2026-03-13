@@ -8,118 +8,135 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="../../static/admin_styles/admin_global.css">
     <link rel="stylesheet" href="../../static/admin_styles/admin_dashboard.css">
-
 </head>
 <body>
-    <div class="sidebar">
-        <div class="logo">Bléum Admin</div>
-        <ul class="nav-links">
-            <li><a href="admin_dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
-            <li><a href="admin_appointments.html"><i class="fas fa-clipboard-list"></i> Appointments</a></li>
-            <li><a href="admin_calendar.html"><i class="fas fa-calendar-check"></i> Calendar</a></li>
-            <li><a href="admin_receipt.html"><i class="fas fa-receipt"></i> Receipts</a></li>
-            <li><a href="admin_gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
-            <li><a href="admin_services.html"><i class="fas fa-wand-magic-sparkles"></i> Services</a></li>
-            <li><a href="admin_messages.html"><i class="fas fa-envelope"></i> Messages</a></li>
-            <li><a href="admin_customers.html"><i class="fas fa-users"></i> Customers</a></li>
-            <li><a href="admin_feedback.html"><i class="fas fa-star"></i> Feedback</a></li>
-        </ul>
-        <div style="margin-top:auto;"><button class="logout-btn" onclick="logoutRequest()">Logout</button></div>
+
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+        <div class="logo"><span class="logo-text">Bléum Admin</span></div>
+        
+        <button class="hamburger-sidebar" id="desktopHamburger">
+            <i class="fas fa-bars"></i>
+        </button>
     </div>
 
-    <div class="main-content">
-        <header>
-            <h1>Dashboard Overview</h1>
-            <p id="headerDate"></p>
-        </header>
+    <ul class="nav-links">
+        <li><a href="admin_dashboard.html" class="active"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+        <li><a href="admin_appointments.html"><i class="fas fa-clipboard-list"></i> <span>Appointments</span></a></li>
+        <li><a href="admin_calendar.html"><i class="fas fa-calendar-check"></i> <span>Calendar</span></a></li>
+        <li><a href="admin_receipt.html"><i class="fas fa-receipt"></i> <span>Receipts</span></a></li>
+        <li><a href="admin_gallery.html"><i class="fas fa-images"></i> <span>Gallery</span></a></li>
+        <li><a href="admin_services.html"><i class="fas fa-wand-magic-sparkles"></i> <span>Services</span></a></li>
+        <li><a href="admin_messages.html"><i class="fas fa-envelope"></i> <span>Messages</span></a></li>
+        <li><a href="admin_customers.html"><i class="fas fa-users"></i> <span>Customers</span></a></li>
+        <li><a href="admin_feedback.html"><i class="fas fa-star"></i> <span>Feedback</span></a></li>
+    </ul>
+    
+    <div style="margin-top:auto;">
+        <button class="logout-btn" onclick="logoutRequest()">
+            <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+        </button>
+    </div>
+</div>
 
-        <div class="stats-grid">
-            <div class="card">
-                <div class="card-icon"><i class="fas fa-calendar-check"></i></div>
-                <div class="card-info">
-                    <h3>Pending Bookings</h3>
-                    <div class="number" id="totalBookings">0</div>
-                </div>
+<div class="main-content">
+    <header>
+        <div class="mobile-header-top">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p id="headerDate"></p>
             </div>
-            
-            <div class="card">
-                <div class="card-icon"><i class="fas fa-users"></i></div>
-                <div class="card-info">
-                    <h3>Monthly Clients</h3>
-                    <div class="number" id="monthlyClients">0</div>
-                </div>
-            </div>
+            <button class="hamburger-mobile" onclick="document.getElementById('sidebar').classList.toggle('active')">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
 
-            <div class="card">
-                <div class="card-icon"><i class="fas fa-envelope"></i></div>
-                <div class="card-info">
-                    <h3>Unread Messages</h3>
-                    <div class="number" id="unreadMessages">0</div>
-                </div>
+    <div class="stats-grid">
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="card-info">
+                <h3>Pending Bookings</h3>
+                <div class="number" id="totalBookings">0</div>
             </div>
-            
-            <div class="card">
-                <div class="card-icon"><i class="fas fa-star"></i></div>
-                <div class="card-info">
-                    <h3>Average Rating</h3>
-                    <div class="number" id="averageRating">0.0</div>
-                </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-users"></i></div>
+            <div class="card-info">
+                <h3>Monthly Clients</h3>
+                <div class="number" id="monthlyClients">0</div>
             </div>
         </div>
 
-        <div class="white-panel chart-panel">
-            <div class="panel-header">
-                <h2>Booking Analytics</h2>
-                <select id="chartFilter">
-                    <option value="6">Last 6 Months</option>
-                    <option value="12">Last 12 Months</option>
-                </select>
-            </div>
-            <div class="chart-container">
-                <canvas id="bookingTrendChart"></canvas>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-envelope"></i></div>
+            <div class="card-info">
+                <h3>Unread Messages</h3>
+                <div class="number" id="unreadMessages">0</div>
             </div>
         </div>
-
-        <div class="white-panel table-panel">
-            <div class="panel-header schedule-header">
-                <h2>Today's Schedule</h2>
-                <span id="slotIndicator" class="capacity-badge">Loading...</span>
-            </div>
-            <div class="table-responsive">
-                <table class="styled-table">
-                    <thead>
-                        <tr>
-                            <th width="10%">Time</th>
-                            <th width="15%">Client</th>
-                            <th width="20%">Service</th>
-                            <th width="15%">Contact</th>
-                            <th width="15%">Notes / Allergies</th>
-                            <th width="10%">Status</th>
-                            <th width="15%" style="text-align: center;">Reference</th>
-                        </tr>
-                    </thead>
-                    <tbody id="todayTableBody">
-                        </tbody>
-                </table>
-            </div>
-            <div id="emptyScheduleMsg" style="display:none; text-align:center; padding: 20px; color:#999; font-style:italic;">
-                No appointments scheduled for today.
+        
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-star"></i></div>
+            <div class="card-info">
+                <h3>Average Rating</h3>
+                <div class="number" id="averageRating">0.0</div>
             </div>
         </div>
     </div>
 
-    <div id="referenceModal" class="popup-overlay" onclick="closeRefModal(event)">
-        <div class="popup-box">
-            <div class="modal-img-container">
-                <img id="referenceImgDisplay" src="" alt="Client Design">
-                <a id="downloadLink" href="#" download="client-design.png" class="btn-download">
-                    <i class="fas fa-download"></i> Download
-                </a>
-            </div>
+    <div class="white-panel chart-panel">
+        <div class="panel-header">
+            <h2>Booking Analytics</h2>
+            <select id="chartFilter">
+                <option value="6">Last 6 Months</option>
+                <option value="12">Last 12 Months</option>
+            </select>
+        </div>
+        <div class="chart-container">
+            <canvas id="bookingTrendChart"></canvas>
         </div>
     </div>
 
-    <script src="../../static/admin_script/admin_core.js"></script>
-    <script src="../../static/admin_script/admin_dashboard.js"></script>
+    <div class="white-panel table-panel">
+        <div class="panel-header schedule-header">
+            <h2>Today's Schedule</h2>
+            <span id="slotIndicator" class="capacity-badge">Loading...</span>
+        </div>
+        <div class="table-responsive">
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th width="10%">Time</th>
+                        <th width="15%">Client</th>
+                        <th width="20%">Service</th>
+                        <th width="15%">Contact</th>
+                        <th width="15%">Notes / Allergies</th>
+                        <th width="10%">Status</th>
+                        <th width="15%" style="text-align: center;">Reference</th>
+                    </tr>
+                </thead>
+                <tbody id="todayTableBody">
+                    </tbody>
+            </table>
+        </div>
+        <div id="emptyScheduleMsg" style="display:none; text-align:center; padding: 20px; color:#999; font-style:italic;">
+            No appointments scheduled for today.
+        </div>
+    </div>
+</div>
+
+<div id="referenceModal" class="popup-overlay" onclick="closeRefModal(event)">
+    <div class="modal-img-wrapper">
+        <img id="referenceImgDisplay" src="" alt="Client Design">
+        <a id="downloadLink" href="#" download="client-design.png" class="btn-download">
+            <i class="fas fa-download"></i> Download
+        </a>
+    </div>
+</div>
+
+<script src="../../static/admin_script/admin_core.js"></script>
+<script src="../../static/admin_script/admin_dashboard.js"></script>
 </body>
 </html>

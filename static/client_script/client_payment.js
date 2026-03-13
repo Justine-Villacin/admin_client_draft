@@ -1,280 +1,442 @@
-    // Load QR code library dynamically
-    function loadQRCodeLibrary() {
-        return new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.1/lib/index.min.js';
-            script.onload = () => resolve(window.QRCode);
-            script.onerror = reject;
-            document.head.appendChild(script);
-        });
-    }
+// Load QR code library dynamically
+function loadQRCodeLibrary() {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js';
+        script.onload = () => resolve(window.QRCode);
+        script.onerror = reject;
+        document.head.appendChild(script);
+    });
+}
 
-    // Payment state management
-    const paymentState = {
-        referenceNumber: 'BLM' + Math.floor(1000 + Math.random() * 9000),
-        paymentIntentId: 'pi_demo_' + Math.random().toString(36).substring(7),
-        isPaid: false,
-        expiryTimer: null,
-        statusChecker: null
-    };
+// Payment state management
+const paymentState = {
+    referenceNumber: 'BLM' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 100),
+    paymentIntentId: 'pi_' + Math.random().toString(36).substring(7),
+    isPaid: false,
+    expiryTimer: null,
+    selectedMethod: 'GCash' // Default method
+};
 
-    // Initialize the page
-    window.onload = async function() {
-        // Load mock data for demo
-        loadMockData();
+// Initialize the page
+window.onload = async function() {
+    loadBookingData();
+    setupPaymentMethodListeners();
+    // Small delay to ensure DOM is ready for QR generation
+    setTimeout(() => generateSecureQRCode(), 500);
+};
+
+// --- NEW: POPUP ALERT LOGIC ---
+function showPopupAlert(title, message, callback) {
+    let popup = document.getElementById('paymentAlertPopup');
+    
+    // Create the popup if it doesn't exist in the HTML
+    if (!popup) {
+        popup = document.createElement('div');
+        popup.id = 'paymentAlertPopup';
+        popup.style.display = 'none';
+        popup.style.position = 'fixed';
+        popup.style.top = '0';
+        popup.style.left = '0';
+        popup.style.width = '100%';
+        popup.style.height = '100%';
+        popup.style.backgroundColor = 'rgba(10, 12, 107, 0.4)';
+        popup.style.zIndex = '9999';
+        popup.style.justifyContent = 'center';
+        popup.style.alignItems = 'center';
+        popup.style.backdropFilter = 'blur(2px)';
         
-        // Generate a secure QR code (demo version)
-        await generateSecureQRCode();
-    };
+        popup.innerHTML = `
+            <div style="background: white; padding: 30px; width: 90%; max-width: 400px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); text-align: center;">
+                <h3 id="paymentAlertTitle" style="color: #0a0c6b; font-size: 18px; margin-top: 0; margin-bottom: 15px; font-weight: bold;">Notification</h3>
+                <p id="paymentAlertMessage" style="color: #666; font-size: 14px; margin-bottom: 25px; line-height: 1.5;">Message</p>
+                <div style="display: flex; justify-content: center;">
+                    <button id="paymentAlertBtn" style="background: var(--deep-navy, #1a237e); color: white; border: none; padding: 10px 25px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;">OK</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(popup);
+    }
+    
+    document.getElementById('paymentAlertTitle').innerText = title;
+    document.getElementById('paymentAlertMessage').innerText = message;
+    
+    const btn = document.getElementById('paymentAlertBtn');
+    // Remove old listeners by cloning
+    const newBtn = btn.cloneNode(true);
+    btn.parentNode.replaceChild(newBtn, btn);
+    
+    newBtn.addEventListener('click', () => {
+        closePopupAlert();
+        if (callback) callback();
+    });
+    
+    popup.style.display = 'flex';
+}
 
-    // Load mock data for demonstration
-function loadMockData() {
-    // Try to get real data, or use demo data
+function closePopupAlert() {
+    const popup = document.getElementById('paymentAlertPopup');
+    if (popup) popup.style.display = 'none';
+}
+// ------------------------------
+
+// Load data from Session Storage
+function loadBookingData() {
     let user = {};
     let booking = {};
     
     try {
         user = JSON.parse(sessionStorage.getItem('currentUser')) || {};
         booking = JSON.parse(sessionStorage.getItem('tempBooking')) || {};
-        console.log("Loaded booking from session:", booking); // Debug log
     } catch (e) {
-        console.log('Using demo data');
+        console.error("Error loading session data", e);
     }
     
-    // Fill with demo data if empty
-    document.getElementById('clientFullName').textContent = user.fullName || 'Maria Santos';
-    document.getElementById('clientPhone').textContent = user.phone || '0917 123 4567';
-    document.getElementById('clientEmail').textContent = user.email || 'maria.santos@email.com';
-    document.getElementById('clientAddress').textContent = user.address || '123 Main St, Makati City';
-    
-    // FIXED: Better handling of service name
-    let serviceName = 'Classic Manicure'; // Default
-    let servicePrice = 150; // Default
-    
-    // Check if booking exists and has data
-    if (booking && Object.keys(booking).length > 0) {
-        // Get service name - check all possible property names
-        serviceName = booking.serviceName || booking.service || booking.service_type || 'Classic Manicure';
-        
-        // Get price - ensure it's a number
-        servicePrice = parseFloat(booking.price || booking.amount || 150);
-        
-        console.log("Using booking data:", { serviceName, servicePrice });
-    } else {
-        console.log("No booking data found, using defaults");
-    }
-    
-    // Update service name display
-    document.getElementById('receiptService').textContent = serviceName;
-    
-    // Format date nicely if it's a Date object
-    let displayDate = '2024-03-15'; // Default
-    if (booking && booking.date) {
-        if (booking.date instanceof Date) {
-            displayDate = booking.date.toDateString();
-        } else {
-            displayDate = booking.date;
-        }
-    }
-    document.getElementById('receiptDate').textContent = displayDate;
-    
-    // Fix typo: textcontent -> textContent
-    document.getElementById('receiptTime').textContent = (booking && booking.time) || '14:00';
-    
-    // Update all price displays
-    document.getElementById('totalAmount').textContent = `₱${servicePrice.toFixed(2)}`;
-    document.getElementById('gcashTotal').textContent = `₱${servicePrice.toFixed(2)}`;
-    
-    document.getElementById('referenceStatus').innerHTML = 
-        `Reference: ${paymentState.referenceNumber}`;
-}
+    // 1. Get Amounts
+    // booking.amount = The calculated "Pay Now" amount (Downpayment OR Full Price) passed from dashboard_booking.js
+    // booking.price = The original full price of the service
+    const amountToPay = parseFloat(booking.amount || 0); 
+    const totalPrice = parseFloat(booking.price || 0);
+    const serviceName = booking.service || 'Nail Service';
 
-    // Generate a secure QR code
-    async function generateSecureQRCode() {
-        try {
-            // Show loading
-            document.getElementById('qrLoading').style.display = 'block';
-            document.getElementById('dynamicQR').style.display = 'none';
-            document.getElementById('paymentStatus').className = 'payment-status status-waiting';
-            document.getElementById('statusMessage').innerHTML = 'Waiting for payment...';
-            
-            // Load QR code library
-            await loadQRCodeLibrary();
-            
-            // In production, this would come from your payment gateway
-            // For demo, we'll create a secure token that expires
-            const booking = JSON.parse(sessionStorage.getItem('tempBooking')) || {};
-            const amount = booking.price || 150;
-            const secureToken = `gcash_payment_${paymentState.paymentIntentId}_amount_${amount}.00_expires_${Date.now() + 600000}`;
-            
-            // Generate QR code
-            const QRCode = window.QRCode;
-            const qrImage = await QRCode.toDataURL(secureToken, {
-                width: 200,
-                margin: 2,
-                color: {
-                    dark: '#0a0c6b',  // Your navy color
-                    light: '#FFFFFF'
-                }
-            });
-            
-            // Display QR code
-            document.getElementById('dynamicQR').src = qrImage;
-            document.getElementById('dynamicQR').style.display = 'block';
-            document.getElementById('qrLoading').style.display = 'none';
-            
-            // Update status with expiry
-            updateExpiryTimer();
-            
-            // Start monitoring for payment (in demo, we'll simulate)
-            startPaymentMonitoring();
-            
-        } catch (error) {
-            console.error('Failed to generate QR:', error);
-            document.getElementById('qrLoading').innerHTML = `
-                <i class="fa-solid fa-exclamation-triangle" style="color: #d32f2f;"></i>
-                <p>Failed to generate QR. Please refresh.</p>
+    // 2. Populate Client Info
+    const fullName = user.fullName || booking.clientName || 'Guest Client';
+    const clientNameEls = document.querySelectorAll('#clientFullName, .client-name-display');
+    clientNameEls.forEach(el => el.textContent = fullName);
+    
+    const clientPhoneEls = document.querySelectorAll('#clientPhone, .client-phone-display');
+    clientPhoneEls.forEach(el => el.textContent = user.phone || booking.clientPhone || 'N/A');
+    
+    const clientEmailEls = document.querySelectorAll('#clientEmail, .client-email-display');
+    clientEmailEls.forEach(el => el.textContent = user.email || booking.clientEmail || 'N/A');
+    
+    // 3. Populate Payment Details
+    document.getElementById('receiptService').textContent = serviceName;
+    document.getElementById('receiptDate').textContent = booking.date || new Date().toDateString();
+    document.getElementById('receiptTime').textContent = booking.time || '--:--';
+    
+    // 4. Handle Downpayment Display Logic
+    const isDownpayment = amountToPay < totalPrice;
+    const formattedPay = `₱${amountToPay.toFixed(2)}`;
+    const formattedTotal = `₱${totalPrice.toFixed(2)}`;
+    const balance = totalPrice - amountToPay;
+    const formattedBalance = `₱${balance.toFixed(2)}`;
+    
+    // Update the main "Total Amount" display to show what they need to pay NOW
+    document.getElementById('totalAmount').textContent = formattedPay; 
+    
+    // Update specific payment method containers if they exist
+    const gcashTotal = document.getElementById('gcashTotal');
+    if(gcashTotal) gcashTotal.textContent = formattedPay;
+    
+    const maribankTotal = document.getElementById('maribankTotal');
+    if(maribankTotal) maribankTotal.textContent = formattedPay;
+    
+    // Setup Receipt Breakdown
+    const breakdownContainer = document.getElementById('receiptBreakdown');
+    if(breakdownContainer) {
+        if(isDownpayment) {
+            breakdownContainer.innerHTML = `
+                <div class="receipt-row"><span>Service Price:</span> <span>${formattedTotal}</span></div>
+                <div class="receipt-row"><span>Amount Paying Now (DP):</span> <span style="font-weight:bold; color:var(--deep-navy);">${formattedPay}</span></div>
+                <div class="receipt-row balance-row"><span>Balance Remaining:</span> <span style="color:#d32f2f; font-weight:bold;">${formattedBalance}</span></div>
+            `;
+            document.getElementById('receiptService').innerHTML = `${serviceName} <span style="font-size:11px; color:#d32f2f;">(Downpayment)</span>`;
+        } else {
+            breakdownContainer.innerHTML = `
+                <div class="receipt-row"><span>Service Price:</span> <span>${formattedTotal}</span></div>
+                <div class="receipt-row"><span>Amount Paying Now (Full):</span> <span style="font-weight:bold; color:var(--deep-navy);">${formattedPay}</span></div>
+                <div class="receipt-row balance-row"><span>Balance Remaining:</span> <span style="color:#2E7D32; font-weight:bold;">₱0.00</span></div>
             `;
         }
     }
 
-    // Update expiry timer
-    function updateExpiryTimer() {
-        const expiryTime = Date.now() + 600000; // 10 minutes from now
-        
-        paymentState.expiryTimer = setInterval(() => {
-            const now = Date.now();
-            const timeLeft = Math.max(0, Math.floor((expiryTime - now) / 1000));
+    // Update Reference Status
+    const refEls = document.querySelectorAll('#referenceStatus, .ref-status-display');
+    refEls.forEach(el => el.innerHTML = `Ref No: <strong>${paymentState.referenceNumber}</strong>`);
+}
+
+// Setup Payment Method Selection
+function setupPaymentMethodListeners() {
+    const methodBtns = document.querySelectorAll('.payment-method-btn');
+    if(methodBtns.length === 0) return;
+
+    methodBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remove active class from all
+            methodBtns.forEach(b => b.classList.remove('active'));
+            // Add to clicked
+            this.classList.add('active');
             
-            if (timeLeft <= 0) {
-                clearInterval(paymentState.expiryTimer);
-                document.getElementById('qrExpiry').innerHTML = 
-                    '<span style="color: #d32f2f;">⏱️ QR code expired. Please refresh.</span>';
-                document.getElementById('paymentStatus').className = 'payment-status status-error';
-                document.getElementById('statusMessage').innerHTML = 'QR code expired';
-                return;
+            // Get selected method
+            const method = this.getAttribute('data-method');
+            paymentState.selectedMethod = method;
+            
+            // Hide all payment containers
+            document.querySelectorAll('.payment-container-target').forEach(c => {
+                c.style.display = 'none';
+            });
+            
+            // Show selected container
+            const targetContainer = document.getElementById(`${method.toLowerCase()}Container`);
+            if(targetContainer) {
+                targetContainer.style.display = 'block';
+                // Regenerate QR if needed based on method
+                generateSecureQRCode(method);
             }
+        });
+    });
+}
+
+// Generate a secure QR code based on the Amount Due and Method
+async function generateSecureQRCode(method = paymentState.selectedMethod) {
+    try {
+        const qrContainerId = method === 'GCash' ? 'dynamicQRGcash' : 'dynamicQRMaribank';
+        const loadingId = method === 'GCash' ? 'qrLoadingGcash' : 'qrLoadingMaribank';
+        
+        // Fallback to original IDs if specific ones don't exist
+        const qrEl = document.getElementById(qrContainerId) || document.getElementById('dynamicQR');
+        const loadEl = document.getElementById(loadingId) || document.getElementById('qrLoading');
+        
+        if(!qrEl) return; // Exit if no QR element found for this method
+        
+        if(loadEl) loadEl.style.display = 'block';
+        qrEl.style.display = 'none';
+        
+        await loadQRCodeLibrary();
+        
+        const booking = JSON.parse(sessionStorage.getItem('tempBooking')) || {};
+        const amountDue = booking.amount || 0; 
+        
+        // QR Data String varies by method
+        let qrData = '';
+        if(method === 'GCash') {
+            qrData = `GCASH|${paymentState.referenceNumber}|${amountDue}|BLEUM_NAILS`;
+        } else if (method === 'MariBank') {
+            qrData = `MARIBANK|${paymentState.referenceNumber}|${amountDue}|BLEUM_NAILS_MB`;
+        } else {
+            qrData = `PAY|${paymentState.referenceNumber}|${amountDue}`;
+        }
+        
+        const QRCode = window.QRCode;
+        
+        // Slightly different colors for different methods
+        const darkColor = method === 'GCash' ? '#007DFE' : '#FF6B00'; // MariBank Orange
+        
+        const qrImage = await QRCode.toDataURL(qrData, {
+            width: 200,
+            margin: 2,
+            color: { dark: darkColor, light: '#FFFFFF' }
+        });
+        
+        qrEl.src = qrImage;
+        qrEl.style.display = 'block';
+        
+        if(loadEl) loadEl.style.display = 'none';
+        
+        // Only start timer if it hasn't been started
+        if(!paymentState.expiryTimer) {
+            updateExpiryTimer();
+        }
+        
+    } catch (error) {
+        console.error('Failed to generate QR:', error);
+    }
+}
+
+// Update expiry timer (3 minutes as requested)
+function updateExpiryTimer() {
+    // 3 minutes = 180,000 milliseconds
+    const expiryTime = Date.now() + 180000; 
+    
+    paymentState.expiryTimer = setInterval(() => {
+        const now = Date.now();
+        const timeLeft = Math.max(0, Math.floor((expiryTime - now) / 1000));
+        
+        // Update all timer elements on the page
+        const timerEls = document.querySelectorAll('.qr-expiry-timer, #qrExpiry');
+        
+        if (timeLeft <= 0) {
+            clearInterval(paymentState.expiryTimer);
+            timerEls.forEach(el => {
+                el.innerHTML = '<span style="color:red; font-weight:bold;"><i class="fa-solid fa-circle-exclamation"></i> Session Expired. Please try booking again.</span>';
+            });
             
-            const minutes = Math.floor(timeLeft / 60);
-            const seconds = timeLeft % 60;
-            document.getElementById('qrExpiry').innerHTML = 
-                `⏱️ Valid for ${minutes}:${seconds.toString().padStart(2, '0')} • Ref: ${paymentState.referenceNumber}`;
-        }, 1000);
-    }
-
-    // Monitor payment status
-    function startPaymentMonitoring() {
-        // In production, this would poll your backend
-        // For demo, we'll just wait for the simulate button
-        console.log('Monitoring for payment...');
-    }
-
-    // Demo function to simulate successful payment
-    function simulateSuccessfulPayment() {
-        if (paymentState.isPaid) return;
+            // Disable payment buttons
+            const payBtns = document.querySelectorAll('button[onclick="simulateSuccessfulPayment()"]');
+            payBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.innerHTML = 'Session Expired';
+            });
+            
+            // --- UPDATED: Replaced alert() with Custom Popup ---
+            setTimeout(() => {
+                showPopupAlert(
+                    "Session Expired", 
+                    "Your payment session has expired. You will be redirected back to the dashboard.",
+                    () => {
+                        window.location.replace('client_dashboard.html');
+                    }
+                );
+            }, 1000);
+            
+            return;
+        }
         
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        timerEls.forEach(el => {
+            el.innerHTML = `⏱️ Valid for <span style="font-weight:bold; color:#d32f2f;">${timeString}</span> • Ref: ${paymentState.referenceNumber}`;
+        });
+    }, 1000);
+}
+
+// Simulate Payment Process
+function simulateSuccessfulPayment() {
+    if (paymentState.isPaid) return;
+    
+    // Find the specific button that was clicked or just the visible one
+    const activeContainer = document.querySelector('.payment-container-target[style*="display: block"]') || document;
+    const btn = activeContainer.querySelector('button[onclick="simulateSuccessfulPayment()"]') || document.querySelector('button[onclick="simulateSuccessfulPayment()"]');
+    
+    if(btn) {
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+    }
+    
+    setTimeout(() => {
         paymentState.isPaid = true;
+        clearInterval(paymentState.expiryTimer);
         
-        // Clear timers
-        if (paymentState.expiryTimer) clearInterval(paymentState.expiryTimer);
-        if (paymentState.statusChecker) clearInterval(paymentState.statusChecker);
+        // Update status UI if exists
+        const statusEls = document.querySelectorAll('.payment-status');
+        statusEls.forEach(el => el.className = 'payment-status status-success');
         
-        // Update UI
-        document.getElementById('paymentStatus').className = 'payment-status status-success';
-        document.getElementById('statusMessage').innerHTML = 'Payment received! Verifying...';
+        const msgEls = document.querySelectorAll('.status-message');
+        msgEls.forEach(el => el.innerHTML = 'Payment received! Verifying...');
         
-        // Show success after a moment
-        setTimeout(() => {
-            handleSuccessfulPayment();
-        }, 1500);
-    }
+        setTimeout(handleSuccessfulPayment, 1500);
+    }, 1500);
+}
 
-// Handle successful payment
+// CORE FUNCTION: Save Booking & Generate Receipt
 function handleSuccessfulPayment() {
-    // Get booking data
     let booking = {};
     let user = {};
     
     try {
         booking = JSON.parse(sessionStorage.getItem('tempBooking')) || {};
         user = JSON.parse(sessionStorage.getItem('currentUser')) || {};
-    } catch (e) {
-        console.log('Using demo data for booking');
+    } catch (e) { console.error(e); }
+    
+    // CRITICAL VALUES
+    const amountPaid = parseFloat(booking.amount || 0); // This is the DP or Full Amount paid just now
+    const totalServicePrice = parseFloat(booking.price || 0); // The full service price
+    
+    // Calculate Balance
+    const balance = totalServicePrice - amountPaid;
+    let paymentStatus = 'Paid';
+    if (balance > 0) {
+        paymentStatus = 'DP Paid'; // Explicitly mark as Downpayment Paid
     }
-    
-    // Make sure the price is a number
-    const servicePrice = parseFloat(booking.price || 150);
-    
-    // Create final booking with ALL required fields - PRESERVE EXACT SERVICE NAME
+
+    const clientName = user.fullName || booking.clientName || 'Guest';
+    const methodUsed = paymentState.selectedMethod || 'GCash';
+
+    // 1. Create Final Booking Object
     const finalBooking = {
-        id: Date.now(), // Use timestamp for ID instead of reference number
-        paymentIntentId: paymentState.paymentIntentId,
+        ...booking,
+        id: Date.now(),
+        referenceNumber: paymentState.referenceNumber,
         status: 'Confirmed',
-        paymentStatus: 'Paid',
-        service: booking.service || 'Classic Manicure',  // Keep the service name EXACTLY as it was
-        date: booking.date || new Date().toDateString(),
-        time: booking.time || '14:00',
-        clientName: user.fullName || 'Maria Santos',
-        clientEmail: user.email || 'maria.santos@email.com',
-        clientPhone: user.phone || '0917 123 4567',
-        clientAddress: user.address || '123 Main St, Makati City',
-        amount: servicePrice,
-        price: servicePrice,
-        paymentMethod: 'GCash',
-        paidAt: new Date().toISOString(),
-        notes: booking.notes || '',
-        referenceImage: booking.referenceImage || null
+        paymentStatus: paymentStatus, // 'Paid' or 'DP Paid'
+        amountPaid: amountPaid,       // How much they paid online
+        balance: balance,             // How much remains to be paid at the salon
+        price: totalServicePrice,     // Total cost
+        clientName: clientName,
+        paymentMethod: methodUsed,
+        paidAt: new Date().toISOString()
     };
     
-    console.log("FINAL BOOKING TO SAVE:", finalBooking); // Debug log
-    
-    // Save to localStorage
+    // 2. Create Receipt Record (For Admin)
+    const transactionRecord = {
+        referenceNumber: paymentState.referenceNumber,
+        timestamp: new Date().toISOString(),
+        clientName: clientName,
+        service: booking.service,
+        method: methodUsed,
+        amount: amountPaid, // Record only what was effectively paid
+        type: balance > 0 ? 'Downpayment' : 'Full Payment',
+        status: 'Success'
+    };
+
+    // 3. Save to Storage
     try {
-        let all = JSON.parse(localStorage.getItem('allBookings')) || [];
-        all.push(finalBooking);
-        localStorage.setItem('allBookings', JSON.stringify(all));
+        // Save Booking
+        let allBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+        allBookings.push(finalBooking);
+        localStorage.setItem('allBookings', JSON.stringify(allBookings));
         
-        if (user.email) {
-            localStorage.setItem(`appt_${user.email}`, JSON.stringify(finalBooking));
-        }
+        // Save Receipt
+        let adminReceipts = JSON.parse(localStorage.getItem('adminReceipts')) || [];
+        adminReceipts.push(transactionRecord);
+        localStorage.setItem('adminReceipts', JSON.stringify(adminReceipts));
         
-        // Store the latest booking data in sessionStorage for the dashboard to read
+        // Update Session for Dashboard
         sessionStorage.setItem('tempBooking', JSON.stringify(finalBooking));
-        
-        // Also store a flag to show receipt
-        sessionStorage.setItem('showReceiptForBooking', 'true');
-        
-        console.log("Booking saved to localStorage and tempBooking updated");
         
     } catch (e) {
-        console.log('Demo mode - booking saved:', finalBooking);
-        // Still set tempBooking even in demo mode
-        sessionStorage.setItem('tempBooking', JSON.stringify(finalBooking));
-        sessionStorage.setItem('showReceiptForBooking', 'true');
+        console.error("Storage failed", e);
     }
     
-    // Show success screen
-    document.getElementById('paymentSuccess').style.display = 'block';
-    document.querySelector('.gcash-only-container').style.display = 'none';
-    document.getElementById('cancelBtn').style.display = 'none';
+    // 4. Populate Success Receipt UI
+    const successMethodEl = document.getElementById('successMethod');
+    if(successMethodEl) successMethodEl.textContent = methodUsed;
+    
+    const successRefEl = document.getElementById('successRef');
+    if(successRefEl) successRefEl.textContent = paymentState.referenceNumber;
+    
+    const successAmountEl = document.getElementById('successAmountPaid');
+    if(successAmountEl) successAmountEl.textContent = `₱${amountPaid.toFixed(2)}`;
+    
+    const successBalanceEl = document.getElementById('successBalance');
+    if(successBalanceEl) {
+        if(balance > 0) {
+            successBalanceEl.innerHTML = `<span style="color:#d32f2f; font-weight:bold;">₱${balance.toFixed(2)}</span> (Due at salon)`;
+        } else {
+            successBalanceEl.innerHTML = `<span style="color:#2E7D32; font-weight:bold;">Fully Paid</span>`;
+        }
+    }
+    
+    // 5. Update UI Visibility to Success State
+    const successScreen = document.getElementById('paymentSuccess');
+    if(successScreen) successScreen.style.display = 'block';
+    
+    // Hide payment selection and containers
+    const methodSelector = document.querySelector('.payment-method-selector');
+    if(methodSelector) methodSelector.style.display = 'none';
+    
+    const paymentContainers = document.querySelectorAll('.payment-container-target, .payment-content');
+    paymentContainers.forEach(c => c.style.display = 'none');
+    
+    const cancelBtns = document.querySelectorAll('.btn-cancel, #cancelBtn');
+    cancelBtns.forEach(btn => btn.style.display = 'none');
 }
 
-// Update goToDashboard function
+function goBack() {
+    window.history.back();
+}
+
 function goToDashboard() { 
-    console.log("Redirecting to dashboard with payment success");
-    
-    // Get the final booking data from sessionStorage
-    const finalBooking = sessionStorage.getItem('tempBooking');
-    
-    if (finalBooking) {
-        console.log("Final booking before redirect:", JSON.parse(finalBooking));
-    }
-    
-    // Use replace instead of href to ensure clean navigation
-    window.location.replace('client_dashboard.html?payment=success&t=' + Date.now());
+    window.location.replace('client_dashboard.html?payment=success');
 }
 
-    // Expose functions globally for buttons
-    window.simulateSuccessfulPayment = simulateSuccessfulPayment;
-    window.goBack = goBack;
-    window.goToDashboard = goToDashboard;
+// Expose globally
+window.simulateSuccessfulPayment = simulateSuccessfulPayment;
+window.goBack = goBack;
+window.goToDashboard = goToDashboard;
+window.paymentState = paymentState; // Expose for debugging if needed
